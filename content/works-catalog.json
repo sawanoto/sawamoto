@@ -1,0 +1,136 @@
+{
+  "pricing": {
+    "hourlyRate": 1000,
+    "friendsDiscountPercent": 50
+  },
+  "works": [
+    {
+      "id": "knit-cap",
+      "name": "ニット帽",
+      "category": "帽子",
+      "images": [
+        {
+          "src": "assets/images/galleries/bc0863f5-6f5c-44ad-9320-162d91b40935.jpg",
+          "alt": "ニット帽"
+        }
+      ],
+      "completedDate": "2026-11-25",
+      "description": "120目\n二目ゴム編み12cm\nメリヤス編み10cm\n10目に一度の減らし目とメリヤス編みを交互に20段",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null,
+      "yarn": "アメリー",
+      "technique": "二目ゴム編み、メリヤス編み"
+    },
+    {
+      "id": "womens-neck-warmer",
+      "name": "ネックウォーマー（女性用）",
+      "category": "ネックウォーマー",
+      "images": [
+        {
+          "src": "assets/images/galleries/f99c8ab3-f574-498f-a130-ad0262dcbb8d.jpg",
+          "alt": "ネックウォーマー（女性用）"
+        }
+      ],
+      "completedDate": "2026-11-21",
+      "material": "メリノウール70%、アクリル30%",
+      "description": "108目で編んだネックウォーマーです。",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null,
+      "yarn": "ハマナカ アメリー",
+      "dimensions": "高さ15cm"
+    },
+    {
+      "id": "child-knit-cap",
+      "name": "ニット帽（子供用）",
+      "category": "帽子",
+      "images": [
+        {
+          "src": "assets/images/galleries/82403e4e-dbe3-4dd2-a7ce-8ed7b58db583.jpg",
+          "alt": "ニット帽（子供用）"
+        }
+      ],
+      "completedDate": "2026-11-18",
+      "description": "100目\n二目ゴム編み9cm\nメリヤス9cm\n以降毎段左上二目一度で減らし目",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": "not_for_sale",
+      "madeToOrder": null,
+      "yarn": "アメリー（1玉）",
+      "color": "赤",
+      "technique": "二目ゴム編み、メリヤス編み"
+    },
+    {
+      "id": "vest",
+      "name": "ベスト",
+      "category": "ベスト",
+      "images": [
+        {
+          "src": "assets/images/galleries/2e49334f-871c-4fb1-9cc4-c21327aaa2ef.jpg",
+          "alt": "ベスト"
+        }
+      ],
+      "completedDate": "2026-11-15",
+      "material": "メリノウール70%、アクリル30%",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null
+    },
+    {
+      "id": "mel-chan-vest",
+      "name": "メルちゃんのベスト",
+      "category": "人形の服",
+      "images": [
+        {
+          "src": "assets/images/galleries/6ce7cad4-3837-4dfb-81e8-b97cdfd17bde.jpg",
+          "alt": "メルちゃんベスト"
+        }
+      ],
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null,
+      "color": "からし色",
+      "technique": "棒針編み（メリヤス編み）",
+      "description": "自分用のベストを編む前の練習として作った、人形用のベストです。首まわりにふくらみがあり、前身頃はVネックに挑戦しました。"
+    },
+    {
+      "id": "neck-warmer",
+      "name": "ネックウォーマー",
+      "category": "ネックウォーマー",
+      "images": [
+        {
+          "src": "assets/images/galleries/6af4f6a5-c90a-4019-8740-acfc60854e37.jpg",
+          "alt": "ネックウォーマー"
+        }
+      ],
+      "completedDate": "2026-10-08",
+      "material": "メリノウール",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null
+    },
+    {
+      "id": "wool-cap",
+      "name": "帽子",
+      "category": "帽子",
+      "images": [
+        {
+          "src": "assets/images/galleries/217e12d6-385b-479b-88c2-4902a9a6706e.jpg",
+          "alt": "帽子"
+        }
+      ],
+      "completedDate": "2026-10-01",
+      "material": "メリノウール",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null
+    }
+  ]
+}

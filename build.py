@@ -16,6 +16,7 @@ import markdown
 
 from gallery import render_galleries
 from kigo import load_kigo
+from works_catalog import render_catalog
 from game_history import render_games
 from life_timeline import load_timeline, render_timeline, write_migration_artifacts, legacy_routes, redirect_document, redirect_data
 
@@ -278,6 +279,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
         language_switch = ('<div class="language-switch" role="group" aria-label="Language / 言語" hidden>'
                            '<button type="button" data-language="ja" lang="ja" aria-pressed="true">日本語</button>'
                            '<button type="button" data-language="en" lang="en" aria-pressed="false">English</button></div>')
+    works_assets = f'<link rel="stylesheet" href="{local("assets/works-catalog.css")}">' if path == "works/" else ""
     graph = page_schema(path, url, full_title, description, entity) if indexable else []
     structured = f'<script type="application/ld+json">{json_script_data({"@context": "https://schema.org", "@graph": graph})}</script>' if graph else ""
     is_article = entity and entity["@type"] == "BlogPosting"
@@ -299,7 +301,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{e(SITE['name'])}"><link rel="stylesheet" href="{local('assets/style.css')}?v={STYLE_VERSION}">
 <link rel="stylesheet" href="{local('assets/seasonal.css')}"><script src="{local('assets/seasonal.js')}" defer></script>
-{og_image}{structured}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
+{og_image}{structured}{works_assets}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
 <div class="brand-lockup"><a class="brand" href="{local('')}">{e(SITE['name'])}<small>{e(SITE['name_en'])}</small></a>{seasonal_mark}</div>
 <nav aria-label="メインナビゲーション">{nav_html}</nav>{language_switch}</header><main id="main">{body}</main>
 <footer class="footer"><span>{e(SITE['name'])} / {e(SITE['name_en'])}</span><a href="#main">上へ戻る ↑</a></footer></div></body></html>'''
@@ -679,7 +681,12 @@ def build() -> None:
     write("handcraft-shop", page("澤本家 手しごと商店", "まだ存在しない、家族のお店。手しごと市への架空の出店を想像し、少しずつ試作する創作プロジェクト。", "handcraft-shop/", render_handcraft(CONTENT, e, local, image_url)))
 
     works_list = "".join(card(x, "works") for x in sorted(WORKS, key=lambda x: x.get("sort", ""), reverse=True)) if WORKS else '<p class="empty">公開できる制作物を準備中です。作品を確認後、ここに追加します。</p>'
-    write("works", page("Works", "澤本優哉の制作物。", "works/", f'<div class="page-heading"><p class="kicker">Works</p><h1>制作物</h1><p><a href="{local("gallery/children/")}">子どもの制作ギャラリー</a> · <a href="{local("gallery/handwork/")}">手仕事・実物作品ギャラリー</a></p><p>形式や時期を問わず、公開できる作品を掲載します。</p></div><section class="writing-series" aria-labelledby="craft-project-title"><h2 id="craft-project-title">構想中の創作企画</h2><p><a href="{local("handcraft-shop/")}">澤本家 手しごと商店 →</a></p><p>まだ存在しない、家族のお店。まずは想像するところから。</p></section><div class="card-grid listing">{works_list}</div>'))
+    catalog = render_catalog(CONTENT / "works-catalog.json", e, local, image_url)
+    other_works = f'''<section class="catalog-archive" aria-labelledby="other-works-title">
+    <div class="section-head"><h2 id="other-works-title">その他の制作物</h2></div>
+    <p><a href="{local('handcraft-shop/')}">構想中の創作企画「澤本家 手しごと商店」</a></p>
+    <div class="card-grid listing">{works_list}</div></section>'''
+    write("works", page("手編みの作品 / Works", "手編みの作品の紹介、販売と受注制作のご案内。", "works/", catalog + other_works))
     for item in WORKS:
         youtube_id = item.get("youtube_id")
         if item.get("videos"):

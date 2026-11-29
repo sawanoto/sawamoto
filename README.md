@@ -24,7 +24,8 @@ $env:SITE_BASE_PATH = "/"
 - 年表：`content/timeline.json`。本人が確認し、公開可能な項目だけ追加してください。各項目の `importance` は `major`（大）、`medium`（中）、`minor`（小）から選びます。`date` は判明している精度で `YYYY` または `YYYY-MM` と記入し、表示文字列は `period` に設定します。`order` は新しい順の表示位置を決め、同じ年月の項目は任意の順序にできます。既存のIDは作品・記事からのリンクにも使われるため変更しないでください。
 - 年表の公開先は `/timeline/` に一本化しました。Aboutには入口だけを表示し、従来の生活年表アンカーも該当する統合記録へ転送します。
 - 年表から記事へリンクする場合は、公開済みの記事の `id` を年表項目の `article_ids` に追加します（例：`"article_ids":["knitting-my-own-time"]`）。作品は `work_ids` に作品IDを追加します。未公開・存在しない記事IDは設定せず、記事公開後に追加してください。
-- 作品：`content/works/` に英数字とハイフンのファイル名で `.md` を追加します。
+- 手編みの作品カタログは `content/works-catalog.json` を編集します。[Worksの更新手順](docs/works-catalog.md)を参照してください。
+- その他の制作物：`content/works/` に英数字とハイフンのファイル名で `.md` を追加します。
 - 記事：`content/writing/` に `YYYY-MM-DD-slug.md` を追加します。日付は初回公開日 `published` とし、訪問日・制作日とは区別します。URL用の `slug` を冒頭の JSON に必ず明記してください。本文は通常の Markdown なので、後の再編集や電子書籍化に再利用できます。
 - 書籍：`content/books.json` に実在する販売作品を追加すると Books ページとナビゲーションが生成されます。
 
