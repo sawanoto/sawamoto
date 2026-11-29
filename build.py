@@ -686,7 +686,7 @@ def build() -> None:
     <div class="section-head"><h2 id="other-works-title">その他の制作物</h2></div>
     <p><a href="{local('handcraft-shop/')}">構想中の創作企画「澤本家 手しごと商店」</a></p>
     <div class="card-grid listing">{works_list}</div></section>'''
-    write("works", page("手編みの作品 / Works", "手編みの作品の紹介、販売と受注制作のご案内。", "works/", catalog + other_works))
+    write("works", page("作品カタログ / Works", "制作した作品の紹介、販売と受注制作のご案内。", "works/", catalog + other_works))
     for item in WORKS:
         youtube_id = item.get("youtube_id")
         if item.get("videos"):
