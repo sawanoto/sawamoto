@@ -20,8 +20,10 @@
       "productionMinutes": null,
       "status": null,
       "madeToOrder": null,
-      "yarn": "アメリー",
-      "technique": "二目ゴム編み、メリヤス編み"
+      "technique": "二目ゴム編み、メリヤス編み",
+      "attributes": {
+        "使用した毛糸": "アメリー"
+      }
     },
     {
       "id": "womens-neck-warmer",
@@ -40,8 +42,10 @@
       "productionMinutes": null,
       "status": null,
       "madeToOrder": null,
-      "yarn": "ハマナカ アメリー",
-      "dimensions": "高さ15cm"
+      "dimensions": "高さ15cm",
+      "attributes": {
+        "使用した毛糸": "ハマナカ アメリー"
+      }
     },
     {
       "id": "child-knit-cap",
@@ -59,9 +63,11 @@
       "productionMinutes": null,
       "status": "not_for_sale",
       "madeToOrder": null,
-      "yarn": "アメリー（1玉）",
       "color": "赤",
-      "technique": "二目ゴム編み、メリヤス編み"
+      "technique": "二目ゴム編み、メリヤス編み",
+      "attributes": {
+        "使用した毛糸": "アメリー（1玉）"
+      }
     },
     {
       "id": "vest",
