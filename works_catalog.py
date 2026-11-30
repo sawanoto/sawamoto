@@ -1,4 +1,4 @@
-"""Render the public hand-knit catalog at build time."""
+"""Render the public works catalog at build time."""
 import json
 import re
 from decimal import Decimal, ROUND_HALF_UP
@@ -12,7 +12,7 @@ STATUS_LABELS = {
 }
 ORDER_LABELS = {True: "受注制作可", False: "受注制作不可", None: "受注制作の可否は未確認"}
 FACT_FIELDS = {
-    "completedDate": "完成日", "material": "素材", "yarn": "使用した毛糸",
+    "completedDate": "完成日", "material": "素材",
     "color": "色", "dimensions": "寸法", "technique": "制作方法",
 }
 
@@ -33,21 +33,28 @@ def duration(minutes):
 def render_work(item, hourly_rate, discount_percent, e, image_url):
     material_cost = item.get("materialCost")
     minutes = item.get("productionMinutes")
-    reward = round_yen(Decimal(minutes) * hourly_rate / 60) if minutes is not None else None
     facts = [(label, item[field]) for field, label in FACT_FIELDS.items() if item.get(field)]
+    facts.extend((label, value) for label, value in (item.get("attributes") or {}).items() if value.strip())
     cost_estimated = material_cost is not None and item.get("costEstimated")
     time_estimated = minutes is not None and item.get("timeEstimated")
     if material_cost is not None:
         facts.append(("材料費", yen(material_cost) + ("（概算）" if cost_estimated else "")))
-    if reward is not None:
-        estimate = "（概算）" if time_estimated else ""
-        facts.extend([("制作時間", duration(minutes) + estimate), ("制作報酬", yen(reward) + estimate)])
+    if minutes is not None:
+        facts.append(("制作時間", duration(minutes) + ("（概算）" if time_estimated else "")))
+
+    base_price = item.get("fixedBasePrice")
+    price_estimated = False
+    if base_price is None and minutes is not None:
+        reward = round_yen(Decimal(minutes) * hourly_rate / 60)
+        facts.append(("制作報酬", yen(reward) + ("（概算）" if time_estimated else "")))
+        if material_cost is not None:
+            base_price = material_cost + reward
+            price_estimated = cost_estimated or time_estimated
 
     price = '<p class="catalog-price">価格未設定</p>'
-    if material_cost is not None and reward is not None:
-        base_price = material_cost + reward
+    if base_price is not None:
         friends_price = round_yen(Decimal(base_price) * (100 - discount_percent) / 100)
-        estimate = "（概算）" if cost_estimated or time_estimated else ""
+        estimate = "（概算）" if price_estimated else ""
         base_label = "基準価格" if item.get("status") == "available" else "参考基準価格"
         price = f'<dl class="catalog-price"><div><dt>{base_label}</dt><dd>{yen(base_price)}{estimate}</dd></div>'
         if item.get("status") == "available":
@@ -103,7 +110,7 @@ def render_catalog(source, e, local, image_url):
             raise ValueError(f"{work_id}: name is required")
         if item.get("status") not in STATUS_LABELS:
             raise ValueError(f"{work_id}: invalid status")
-        for field in ("materialCost", "productionMinutes"):
+        for field in ("materialCost", "productionMinutes", "fixedBasePrice"):
             value = item.get(field)
             if value is not None and (type(value) is not int or value < 0):
                 raise ValueError(f"{work_id}: {field} must be a nonnegative integer or null")
@@ -111,6 +118,12 @@ def render_catalog(source, e, local, image_url):
             value = item.get(field)
             if value is not None and type(value) is not bool:
                 raise ValueError(f"{work_id}: {field} must be a boolean or null")
+        attributes = item.get("attributes")
+        if attributes is not None and (
+            not isinstance(attributes, dict)
+            or any(not label.strip() or not isinstance(value, str) for label, value in attributes.items())
+        ):
+            raise ValueError(f"{work_id}: attributes must map nonempty labels to text")
         cards.append(render_work(item, hourly_rate, discount_percent, e, image_url))
 
     if not cards:
@@ -118,10 +131,10 @@ def render_catalog(source, e, local, image_url):
 
     return f"""<div class="page-heading catalog-heading">
       <p class="kicker">Works</p>
-      <h1>手編みの作品</h1>
-      <p>日々の暮らしのなかで制作した手編みの作品を紹介しています。</p>
-      <p>作品の価格は、材料費と制作時間（1時間あたり{yen(hourly_rate)}）をもとに算出しています。友人・知人の方には、基準価格の{discount_percent}％引きでお譲りしています。</p>
-      <p>掲載作品を参考にした受注制作も承ります。すべて手作業のため、完成までにお時間をいただきます。制作内容や完成時期は個別にご相談ください。</p>
+      <h1>作品カタログ</h1>
+      <p>日々の暮らしのなかで制作した作品を紹介しています。いまは手編みの作品を掲載しています。</p>
+      <p>基準価格は、材料費と制作時間（1時間あたり{yen(hourly_rate)}）から算出するか、作品ごとに設定しています。友人・知人の方には、基準価格の{discount_percent}％引きでお譲りしています。</p>
+      <p>受注制作が可能な作品については、掲載作品を参考に制作を承ります。完成までにお時間をいただきます。制作内容や完成時期は個別にご相談ください。</p>
       <p>購入・制作をご希望の方は、直接お声がけください。</p>
     </div>
     <section class="catalog" aria-labelledby="catalog-title">
