@@ -715,7 +715,8 @@ def build() -> None:
     writing_list = "".join(card(x, "writing") for x in sorted(WRITING, key=writing_sort_key, reverse=True)) if WRITING else '<p class="empty">公開する記事を準備中です。</p>'
     series_links = "".join(f'<li><a href="{local(f"writing/{series["slug"]}/")}"><strong>{e(series["title"])}</strong><span>{e(series["description"])}</span><span aria-hidden="true">→</span></a></li>' for series in SERIES if any(x.get("series_id") == series["id"] for x in WRITING))
     series_html = f'<section class="writing-series"><h2>連載</h2><ul>{series_links}</ul></section>' if series_links else ""
-    write("writing", page("Writing", "澤本優哉の文章と考察。", "writing/", f'<div class="page-heading"><p class="kicker">Writing</p><h1>文章・考察</h1><p>制作の記録や、日々考えたことを文章で残します。</p></div>{series_html}<div class="card-grid listing">{writing_list}</div>'))
+    craft_note = f'<p><a href="{local("handcraft-shop/")}">構想ノート「澤本家 手しごと商店」 →</a></p>'
+    write("writing", page("Writing", "澤本優哉の文章と考察。", "writing/", f'<div class="page-heading"><p class="kicker">Writing</p><h1>文章・考察</h1><p>制作の記録や、日々考えたことを文章で残します。</p></div>{series_html}<div class="card-grid listing">{writing_list}</div>{craft_note}'))
     for series in SERIES:
         entries = sorted((x for x in WRITING if x.get("series_id") == series["id"]), key=lambda x: x.get("visit_date", x.get("published", "")), reverse=True)
         if not entries:
