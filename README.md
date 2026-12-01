@@ -18,14 +18,14 @@ $env:SITE_BASE_PATH = "/"
 
 - サイト名、トップの説明、About、関心、外部リンク：`content/site.json`。説明文は仮文なので自由に更新できます。
 - Aboutの「好きなもの」は `content/site.json` の `likes`、「普段の過ごし方」は `daily_life`、「最近気になっていること」は `interests` で編集します。一覧は配列の項目を追加・削除し、文章は文字列を変更して再ビルドしてください。
-- Aboutの制作物紹介は今回は追加していません。今後は `content/works/` や `content/writing/` の実在する作品・記事と、公開済みの画像を選んで紹介できます。編み物の既存記事は `content/writing/2026-10-14-mel-chan-knitted-vest.md`。写真の加工については同記事の注記を維持してください。
+- Aboutの制作物紹介は今回は追加していません。今後は `content/works-catalog.json` や `content/writing/` の実在する作品・記事と、公開済みの画像を選んで紹介できます。編み物の既存記事は `content/writing/2026-10-14-mel-chan-knitted-vest.md`。写真の加工については同記事の注記を維持してください。
 - Aboutの趣味一覧：`content/site.json` の `hobbies`。各カテゴリの `category` が見出し、`items` が趣味名の配列です。項目を追加・削除し、ビルドすると反映されます。現在・過去の趣味をまとめて掲載します。
 - Aboutの資格・検定一覧：`content/site.json` の `qualifications`。各分野の `category` が見出し、`items` が資格・検定名の配列です。取得済みの項目を追加・修正し、ビルドすると反映されます。
 - 年表：`content/timeline.json`。本人が確認し、公開可能な項目だけ追加してください。各項目の `importance` は `major`（大）、`medium`（中）、`minor`（小）から選びます。`date` は判明している精度で `YYYY` または `YYYY-MM` と記入し、表示文字列は `period` に設定します。`order` は新しい順の表示位置を決め、同じ年月の項目は任意の順序にできます。既存のIDは作品・記事からのリンクにも使われるため変更しないでください。
 - 年表の公開先は `/timeline/` に一本化しました。Aboutには入口だけを表示し、従来の生活年表アンカーも該当する統合記録へ転送します。
 - 年表から記事へリンクする場合は、公開済みの記事の `id` を年表項目の `article_ids` に追加します（例：`"article_ids":["knitting-my-own-time"]`）。作品は `work_ids` に作品IDを追加します。未公開・存在しない記事IDは設定せず、記事公開後に追加してください。
 - Worksの作品カタログは `content/works-catalog.json` を編集します。[Worksの更新手順](docs/works-catalog.md)を参照してください。
-- その他の制作物：`content/works/` に英数字とハイフンのファイル名で `.md` を追加します。
+- 制作活動の記事は `content/writing/` で管理します。従来の制作物6件は `legacy-<slug>.md` に移動し、旧Works URLから転送します。公開日が不明のため `published` は補わず、確認できた制作時期だけを保持します。この6件のみ命名検証の例外です。
 - 記事：`content/writing/` に `YYYY-MM-DD-slug.md` を追加します。日付は初回公開日 `published` とし、訪問日・制作日とは区別します。URL用の `slug` を冒頭の JSON に必ず明記してください。本文は通常の Markdown なので、後の再編集や電子書籍化に再利用できます。
 - 書籍：`content/books.json` に実在する販売作品を追加すると Books ページとナビゲーションが生成されます。
 
@@ -46,7 +46,7 @@ LifeSketch作品は `url` に単独ページ、`interactive_url` に `https://sa
 
 LifeSketchの記事内にも作品を埋め込むときは、記事のメタデータに `interactive_url` を指定し、本文の表示したい位置に `<!-- interactive-work -->` を一行で置きます。外部作品はボタンを押すまで読み込みません。
 
-複数の動画を一つのプロジェクトとして掲載する場合は、同じ作品ファイルに `videos` 配列を追加します。各要素に `title`、`youtube_id`、`url`、`description`、必要なら `note` を設定します。先頭が代表動画になり、ほかの動画は閲覧者が「動画を読み込む」を押したときだけプレーヤーを読み込みます。公開されていない動画には `availability_note` を設定すると、再生ボタンの代わりにその説明を表示します。すべての動画に YouTube への直接リンクが表示されます。任意の `work_count` と `organization` は作品情報として表示されます。Works 一覧にはそのプロジェクトを一件として表示し、`thumbnail` には代表動画の画像を指定できます。実例は `content/works/university-coop-videos-2014.md` を参照してください。
+複数の動画を一つのプロジェクトとして掲載する場合は、同じ作品ファイルに `videos` 配列を追加します。各要素に `title`、`youtube_id`、`url`、`description`、必要なら `note` を設定します。先頭が代表動画になり、ほかの動画は閲覧者が「動画を読み込む」を押したときだけプレーヤーを読み込みます。公開されていない動画には `availability_note` を設定すると、再生ボタンの代わりにその説明を表示します。すべての動画に YouTube への直接リンクが表示されます。任意の `work_count` と `organization` は作品情報として表示されます。書き物一覧にはそのプロジェクトを一件として表示し、`thumbnail` には代表動画の画像を指定できます。実例は `content/writing/legacy-university-coop-videos-2014.md` を参照してください。
 
 記事ファイルは `published`（`YYYY-MM-DD`）、任意の制作時期 `period`、`updated`、`tags`、`work_ids` を設定します。作品と年表の `sort` は並び順用の文字列で、確認できる精度の年（`YYYY`）や年月日（`YYYY-MM-DD`）を設定できます。年表の各項目には `id`、`period`、`sort`、`title`、`summary`、`work_ids`、`article_ids` を設定します。各 ID はその種類の中で一意にし、関連 ID は実在する公開コンテンツを指してください。未公開コンテンツへの関連 ID はビルドエラーになります。
 
@@ -100,7 +100,8 @@ Codex Cloud での変更は検証ブランチと PR で確認し、本人が承�
 - `scripts/check_seo.py`：生成後のサイトマップ、正規URL、検索対象ページへのHTMLリンクを検査。Search Consoleでの確認手順は [検索での発見とサイトマップ](docs/seo-search-console.md) を参照
 - `content/site.json`：共通文言
 - `content/timeline.json`：年表
-- `content/works/*.md`：作品
+- `content/works-catalog.json`：手仕事の作品
+- `content/writing/legacy-*.md`：従来の制作物から移した公開日不明の記事
 - `content/writing/*.md`：記事
 - `content/books.json`：将来の販売作品
 - `assets/style.css`：共通デザイン

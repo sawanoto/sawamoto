@@ -8,11 +8,11 @@
   const notes = [...root.querySelectorAll('[data-life-note]')];
   const years = [...root.querySelectorAll('[data-year]')];
   let selected = 'life';
-  let importance = 'medium';
+  let importance = 'major';
   const importanceControls = root.querySelector('.life-importance');
   const importanceButtons = [...importanceControls.querySelectorAll('[data-importance-filter]')];
   const descriptions = {
-    life: '人生の節目や経験を一件ずつ表示しています。重要度は、大：人生に大きな影響を与えた出来事、中：印象に残る経験や挑戦、小：小さな出来事や日々の記録です。',
+    life: '',
     anime: 'アニメの記録です。まとまりを開くと、その頃の思い出と作品が読めます。アニメ映画は映画タブに掲載しています。',
     movie: '映画の記録です。アニメ映画も含め、まとまりを開くと作品と感想が読めます。',
     reading: '読書の記録です。まとまりを開くと、本とその頃の思い出が読めます。',
@@ -22,7 +22,7 @@
   const validGenre = genre => buttons.some(button => button.dataset.genre === genre) ? genre : 'life';
   function select(genre, updateURL = true) {
     selected = validGenre(genre);
-    const matches = item => item.dataset.category === selected && (selected !== 'life' || importance === 'all' || item.dataset.importance === 'major' || (importance === 'medium' && item.dataset.importance === 'medium'));
+    const matches = item => item.dataset.category === selected && (selected !== 'life' || importance === 'all' || item.dataset.importance === 'major');
     records.forEach(item => { item.hidden = !matches(item); });
     notes.forEach(item => { item.hidden = !item.dataset.genres.split(' ').includes(selected); });
     entries.forEach(entry => {
@@ -39,10 +39,11 @@
     });
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.genre === selected)));
     importanceControls.hidden = selected !== 'life';
-    importanceButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.importanceFilter === importance)));
-    root.querySelector('[data-category-description]').textContent = descriptions[selected] || `${buttons.find(button => button.dataset.genre === selected).textContent}の記録です。`;
+    importanceButtons.forEach(button => { button.setAttribute('aria-pressed', String(importance === 'all')); button.textContent = importance === 'all' ? '簡易表示に戻す' : 'さらに詳しく見る'; });
+    root.querySelector('[data-category-description]').textContent = descriptions[selected] || '';
+    root.querySelector('[data-category-description]').hidden = selected === 'life';
     const count = records.filter(record => !record.hidden).length;
-    const label = buttons.find(button => button.dataset.genre === selected).textContent + (selected === 'life' ? `（${importanceButtons.find(button => button.dataset.importanceFilter === importance).textContent}）` : '');
+    const label = buttons.find(button => button.dataset.genre === selected).textContent + '';
     root.querySelector('[data-timeline-status]').textContent = `${label}：${entries.filter(entry => !entry.hidden).length}項目（${count}記録）`;
     root.querySelector('[data-timeline-empty]').hidden = count !== 0;
     root.querySelector('.life-context').hidden = ![...root.querySelectorAll('.life-context [data-life-note]')].some(note => !note.hidden);
@@ -73,8 +74,7 @@
       const record = target.closest('[data-life-record]');
       const category = record?.dataset.category || target.closest('[data-genres]')?.dataset.genres.split(' ').find(genre => buttons.some(button => button.dataset.genre === genre));
       if (record?.dataset.category === 'life') {
-        if (record.dataset.importance === 'minor') importance = 'all';
-        else if (importance === 'major' && record.dataset.importance !== 'major') importance = 'medium';
+        if (record.dataset.importance !== 'major') importance = 'all';
       }
       select(category || 'life', false);
     }
@@ -90,7 +90,7 @@
     target.scrollIntoView({block:'start'});
   }
   importanceButtons.forEach(button => button.addEventListener('click', () => {
-    importance = button.dataset.importanceFilter;
+    importance = importance === 'major' ? 'all' : 'major';
     select(selected);
   }));
   buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.genre)));

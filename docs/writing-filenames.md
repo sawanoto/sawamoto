@@ -54,3 +54,7 @@ Gitの追加日・マージ日とメタデータの日付が異なる記事も�
 - `PYTHONUTF8=1 python -m unittest discover -s tests -p 'test_*.py'`：27件成功。Windowsでは既存テストの文字コード既定値に合わせるためUTF-8モードを使用。
 - `node --test tests/seasonal.test.cjs`：5件成功。
 - 回帰テストを追加：ソース再改名後の全生成ファイル一致、旧形式のURLフォールバック、不正slug・重複slugの拒否。既存の下書き非掲載・再公開・関連ID検証も成功。
+
+## 公開日不明の既存制作記事
+
+従来の `content/works/*.md` 6件は本文と既存の制作時期を保持して `content/writing/legacy-<slug>.md` へ移動しました。初回公開日の根拠がないため `published` を追加していません。`legacy_work_slug` は旧Works URLの転送元です。この6つのslugのみ命名検証の例外とし、新規記事の命名規則は維持します。公開日が確認できた場合は `published` とファイル名の日付を揃え、slugと旧URLの転送は維持してください。

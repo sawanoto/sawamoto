@@ -1,5 +1,5 @@
 ---
-{"slug":"soul-film-essay","id":"soul-film-essay","title":"魂が世界を広げてくれる——『ソウルフル・ワールド』を観て","published":"2026-11-22","category":"エッセイ","tags":["映画感想","ソウルフル・ワールド","ネタバレあり"],"summary":"映画『ソウルフル・ワールド』を観て、夢を追う時間と、すでに生きている日々について考えた。音や風、家族のいる世界が、鑑賞後には以前よりも愛おしく感じられた。","work_ids":["sketches-of-sound-and-movement"],"article_ids":["starting-lifesketch"]}
+{"slug": "soul-film-essay", "id": "soul-film-essay", "title": "魂が世界を広げてくれる——『ソウルフル・ワールド』を観て", "published": "2026-11-22", "category": "エッセイ", "tags": ["映画感想", "ソウルフル・ワールド", "ネタバレあり"], "summary": "映画『ソウルフル・ワールド』を観て、夢を追う時間と、すでに生きている日々について考えた。音や風、家族のいる世界が、鑑賞後には以前よりも愛おしく感じられた。", "work_ids": [], "article_ids": ["starting-lifesketch", "sketches-of-sound-and-movement"]}
 ---
 > **ネタバレあり**：映画の結末に触れる。
 
