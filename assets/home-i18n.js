@@ -25,7 +25,7 @@
     }
   });
   // Content and proper names without translations keep their correct reading language.
-  document.querySelectorAll('.brand, h1, .footer > span, .card h3, .card-body > p, .daily-kigo time, [data-kigo]').forEach(node => {
+  document.querySelectorAll('.brand, h1, .footer > span, .card h3, .card-body > p, .home-timeline, .daily-kigo time, [data-kigo]').forEach(node => {
     if (hasJapanese(node.textContent) || node.hasAttribute('data-kigo')) node.lang = 'ja';
   });
   const notes = [];

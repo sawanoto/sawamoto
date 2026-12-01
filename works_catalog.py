@@ -1,7 +1,6 @@
 """Render the public works catalog at build time."""
 import json
 import re
-from decimal import Decimal, ROUND_HALF_UP
 
 STATUS_LABELS = {
     "available": "販売可能",
@@ -21,16 +20,12 @@ def yen(amount):
     return f"{amount:,}円"
 
 
-def round_yen(amount):
-    return int(Decimal(amount).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-
-
 def duration(minutes):
     hours, remaining = divmod(minutes, 60)
     return (f"{hours}時間" if hours else "") + (f"{remaining}分" if remaining or not hours else "")
 
 
-def render_work(item, hourly_rate, discount_percent, e, image_url):
+def render_work(item, e, image_url):
     material_cost = item.get("materialCost")
     minutes = item.get("productionMinutes")
     facts = [(label, item[field]) for field, label in FACT_FIELDS.items() if item.get(field)]
@@ -40,26 +35,10 @@ def render_work(item, hourly_rate, discount_percent, e, image_url):
     if material_cost is not None:
         facts.append(("材料費", yen(material_cost) + ("（概算）" if cost_estimated else "")))
     if minutes is not None:
-        facts.append(("制作時間", duration(minutes) + ("（概算）" if time_estimated else "")))
+        facts.append(("制作時間", duration(minutes) + ("以上" if item.get("productionTimeMinimum") else "") + ("（概算）" if time_estimated else "")))
 
     base_price = item.get("fixedBasePrice")
-    price_estimated = False
-    if base_price is None and minutes is not None:
-        reward = round_yen(Decimal(minutes) * hourly_rate / 60)
-        facts.append(("制作報酬", yen(reward) + ("（概算）" if time_estimated else "")))
-        if material_cost is not None:
-            base_price = material_cost + reward
-            price_estimated = cost_estimated or time_estimated
-
-    price = '<p class="catalog-price">価格未設定</p>'
-    if base_price is not None:
-        friends_price = round_yen(Decimal(base_price) * (100 - discount_percent) / 100)
-        estimate = "（概算）" if price_estimated else ""
-        base_label = "基準価格" if item.get("status") == "available" else "参考基準価格"
-        price = f'<dl class="catalog-price"><div><dt>{base_label}</dt><dd>{yen(base_price)}{estimate}</dd></div>'
-        if item.get("status") == "available":
-            price += f'<div><dt>友人・知人価格</dt><dd>{yen(friends_price)}{estimate}</dd></div>'
-        price += '</dl>'
+    price = f'<p class="catalog-price">{yen(base_price)}</p>' if base_price is not None else '<p class="catalog-price">価格未設定</p>'
 
     photos = []
     for photo in item.get("images") or []:
@@ -84,7 +63,6 @@ def render_work(item, hourly_rate, discount_percent, e, image_url):
       <div class="catalog-work-body">
         {f'<p class="meta">{e(item["category"])}</p>' if item.get("category") else ''}
         <h3>{e(item['name'])}</h3>
-        <p class="catalog-status">{STATUS_LABELS[item.get('status')]}<br>{ORDER_LABELS[item.get('madeToOrder')]}</p>
         {price}{details}
       </div>
     </article>"""
@@ -92,13 +70,6 @@ def render_work(item, hourly_rate, discount_percent, e, image_url):
 
 def render_catalog(source, e, local, image_url):
     data = json.loads(source.read_text(encoding="utf-8"))
-    hourly_rate = data["pricing"]["hourlyRate"]
-    discount_percent = data["pricing"]["friendsDiscountPercent"]
-    if type(hourly_rate) is not int or hourly_rate < 0:
-        raise ValueError("Works pricing.hourlyRate must be a nonnegative integer")
-    if type(discount_percent) is not int or not 0 <= discount_percent <= 100:
-        raise ValueError("Works pricing.friendsDiscountPercent must be an integer from 0 to 100")
-
     ids = set()
     cards = []
     for item in data["works"]:
@@ -124,7 +95,7 @@ def render_catalog(source, e, local, image_url):
             or any(not label.strip() or not isinstance(value, str) for label, value in attributes.items())
         ):
             raise ValueError(f"{work_id}: attributes must map nonempty labels to text")
-        cards.append(render_work(item, hourly_rate, discount_percent, e, image_url))
+        cards.append(render_work(item, e, image_url))
 
     if not cards:
         cards.append('<p class="empty">掲載作品を準備中です。</p>')
@@ -132,10 +103,6 @@ def render_catalog(source, e, local, image_url):
     return f"""<div class="page-heading catalog-heading">
       <p class="kicker">Works</p>
       <h1>作品カタログ</h1>
-      <p>日々の暮らしのなかで制作した作品を紹介しています。いまは手編みの作品を掲載しています。</p>
-      <p>基準価格は、材料費と制作時間（1時間あたり{yen(hourly_rate)}）から算出するか、作品ごとに設定しています。友人・知人の方には、基準価格の{discount_percent}％引きでお譲りしています。</p>
-      <p>受注制作が可能な作品については、掲載作品を参考に制作を承ります。完成までにお時間をいただきます。制作内容や完成時期は個別にご相談ください。</p>
-      <p>購入・制作をご希望の方は、直接お声がけください。</p>
     </div>
     <section class="catalog" aria-labelledby="catalog-title">
       <div class="section-head"><h2 id="catalog-title">作品一覧</h2></div>
@@ -144,4 +111,10 @@ def render_catalog(source, e, local, image_url):
         <li><a href="{local('gallery/handwork/')}">手仕事の制作記録（Gallery）</a></li>
         <li><a href="{local('gallery/children/')}">子どもの制作ギャラリー</a></li>
       </ul>
+    </section>
+    <section class="content-section catalog-purchase" aria-labelledby="purchase-title">
+      <h2 id="purchase-title">購入・制作について</h2>
+      <p>価格は、材料費と制作時間（1時間あたり1,000円を目安）を参考に、作品ごとに設定しています。友人・知人は、表示価格の半額が目安になります。</p>
+      <p>掲載作品を参考に制作を承ります。制作内容や完成時期については個別にご相談ください。作品や時期によっては、ご依頼をお受けできない場合があります。</p>
+      <p>購入・制作をご希望の方は、直接お声がけください。</p>
     </section>"""

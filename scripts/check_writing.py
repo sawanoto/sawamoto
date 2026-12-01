@@ -6,6 +6,10 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
+LEGACY_WORK_SLUGS = {
+    "lifesketch-conversation-minefield", "lifesketch-doremi-pipes", "lifesketch-jomon-room",
+    "newspaper-club-introduction-2013", "sketches-of-sound-and-movement", "university-coop-videos-2014",
+}
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
@@ -29,6 +33,10 @@ def validate_writing(folder: Path, series_slugs=()) -> list[str]:
             if slug in seen:
                 raise ValueError(f"Duplicate article/series slug: {slug}")
             seen.add(slug)
+            if slug in LEGACY_WORK_SLUGS and item.get("legacy_work_slug") == slug and "published" not in item:
+                if file.name != f"legacy-{slug}.md":
+                    raise ValueError("Undated legacy work filename must be legacy-slug.md")
+                continue
             key = "written" if item.get("draft", False) and "published" not in item else "published"
             value = item.get(key)
             if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):

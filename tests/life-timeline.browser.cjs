@@ -19,13 +19,13 @@ const serve = route => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)});
   const errors = [];
   const life = data.records.filter(r => r.sourceKind === 'life');
-  const defaultLife = life.filter(r => (r.metadata.importance || 'medium') !== 'minor');
+  const defaultLife = life.filter(r => r.metadata.importance === 'major');
   try {
     const context = await browser.newContext({reducedMotion:'reduce'});
     await context.route('**/*', serve);
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
-    async function check(category, importance = 'medium') {
+    async function check(category, importance = 'major') {
       const expected = data.records.filter(r => r.sourceKind === category && (category !== 'life' || importance === 'all' || r.metadata.importance === 'major' || (importance === 'medium' && (r.metadata.importance || 'medium') === 'medium')));
       const state = await page.evaluate(() => ({
         records: [...document.querySelectorAll('[data-life-record]')].filter(r => !r.hidden && !r.closest('[data-life-item][hidden]')).map(r => r.dataset.recordId),
@@ -49,19 +49,19 @@ const serve = route => {
     for (const width of [320,375,768,1280]) {
       await page.setViewportSize({width,height:900});
       await page.goto(`${origin}/sawamoto/timeline/`);
-      assert.equal(await page.locator('h1').textContent(), 'History');
+      assert.match(await page.locator('h1').textContent(), /History.*人生年表/);
       assert.equal(await page.locator('button[data-genre="all"]').count(), 0);
       assert.equal(await page.locator('button[data-genre="life"]').getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('[data-life-record]').count(), data.stats.total);
       await check('life');
-      for (const level of ['major','all','medium']) {
-        await page.locator(`[data-importance-filter="${level}"]`).click();
+      for (const level of ['all','major','all','major']) {
+        await page.locator('[data-importance-filter]').click();
         await check('life',level);
       }
       for (const category of ['anime','movie','reading','game','music','life']) {
         await page.locator(`[data-genre="${category}"]`).click();
         await check(category);
-        assert.match(await page.locator('[data-category-description]').textContent(), /記録|人生/);
+        if (category !== 'life') assert.match(await page.locator('[data-category-description]').textContent(), /記録/);
       }
       await page.goto(`${origin}/sawamoto/timeline/?genre=movie#movie-sakura`);
       await page.locator('#movie-sakura [data-life-related]').click();

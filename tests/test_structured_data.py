@@ -73,9 +73,9 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(article["inLanguage"], "ja")
                 self.assertEqual(article["author"], build.person_reference())
                 self.assertIn(f'<a rel="author" href="{build.local(build.ABOUT_PATH)}">{build.e(build.SITE["name"])}</a>', html)
-                self.assertEqual(article["datePublished"], item["published"])
+                self.assertEqual(article.get("datePublished"), item.get("published"))
                 self.assertEqual(article.get("dateModified"), item.get("updated") or None)
-                for date in filter(None, (article["datePublished"], article.get("dateModified"))):
+                for date in filter(None, (article.get("datePublished"), article.get("dateModified"))):
                     self.assertIn(f'<time datetime="{date}">{date}</time>', html)
                 self.assertIn('<meta property="og:type" content="article">', html)
                 if "image" in article:
@@ -86,11 +86,12 @@ class StructuredDataTests(unittest.TestCase):
 
     def test_works_and_parts_share_creator(self):
         types = set()
-        for item in build.WORKS:
+        for item in (x for x in build.WRITING if x.get("legacy_work_slug")):
             with self.subTest(work=item["slug"]):
-                html, graph = self.read("works/" + item["slug"])
-                work = next(node for kind, node in graph.items() if kind != "WebPage")
-                self.assert_primary_entity(html, graph, work)
+                html, graph = self.read("writing/" + item["slug"])
+                article = graph["BlogPosting"]
+                self.assert_primary_entity(html, graph, article)
+                work = article["about"]
                 self.assertEqual(work["name"], item["title"])
                 types.add(work["@type"])
                 for node in [work, *work.get("hasPart", [])]:
