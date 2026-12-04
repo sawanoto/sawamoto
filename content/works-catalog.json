@@ -5,6 +5,24 @@
   },
   "works": [
     {
+      "id": "arm-warmers",
+      "name": "アームウォーマー",
+      "category": "アームウォーマー",
+      "images": [
+        {
+          "src": "assets/images/galleries/9006be16-ab87-4ab3-8c59-ebfc921ea8a6.jpg",
+          "alt": "手編みのアームウォーマー"
+        }
+      ],
+      "material": "メリノウール70%、アクリル30%",
+      "dimensions": "全長35cm",
+      "description": "親指穴のある手編みのアームウォーマーです。価格は左右1組分です。",
+      "attributes": {
+        "使用した毛糸の量": "2玉"
+      },
+      "fixedBasePrice": 9000
+    },
+    {
       "id": "knit-cap",
       "name": "ニット帽",
       "category": "帽子",
