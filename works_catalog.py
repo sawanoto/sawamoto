@@ -118,14 +118,28 @@ def render_catalog(source, e, local, image_url):
       <p>掲載作品を参考に制作を承ります。制作内容や完成時期については個別にご相談ください。作品や時期によっては、ご依頼をお受けできない場合があります。</p>
       <p>購入・制作をご希望の方は、直接お声がけください。</p>
     </section>
-    <section class="content-section catalog-purchase" aria-labelledby="help-title">
-      <h2 id="help-title">暮らしのお手伝い</h2>
-      <h3>近所のパソコンお手伝い</h3>
-      <p>印刷や写真の取り込み、基本的な設定など、パソコンのちょっとした困りごとを一緒に解決します。近隣の方を対象に、内容と日時が合う場合にお引き受けします。</p>
-      <p>1回1時間まで1,000円。機器の分解修理やデータ復旧は対象外です。</p>
-      <h3>教室や小さなお店の1ページサイト制作</h3>
-      <p>活動内容や営業時間、場所、連絡先などを、スマートフォンで見やすい1ページにまとめます。写真や原稿はご用意いただき、Googleサイトを基本に、公開後はご自身で更新できる形でお渡しします。</p>
-      <p>修正1回まで。料金は内容に応じて事前にお見積もりします。決済や予約システムの開発、公開後の保守は含みません。</p>
-      <p>制作例：<a href="https://sites.google.com/view/yasushiikeda/">コブ道場</a></p>
-      <p>ご希望の方は、直接お声がけください。</p>
+    <section class="catalog catalog-services" aria-labelledby="help-title">
+      <div class="section-head"><h2 id="help-title">暮らしのお手伝い</h2></div>
+      <div class="catalog-grid">
+        <article class="catalog-work catalog-service" aria-labelledby="pc-help-title">
+          <div class="catalog-work-body">
+            <p class="meta">パソコン</p>
+            <h3 id="pc-help-title">近所のパソコンお手伝い</h3>
+            <p class="catalog-price">1回1時間まで1,000円</p>
+            <p class="catalog-description">印刷や写真の取り込み、基本的な設定など、パソコンのちょっとした困りごとを一緒に解決します。</p>
+            <p class="catalog-description">近隣の方を対象に、内容と日時が合う場合にお引き受けします。機器の分解修理やデータ復旧は対象外です。</p>
+          </div>
+        </article>
+        <article class="catalog-work catalog-service" aria-labelledby="website-help-title">
+          <div class="catalog-work-body">
+            <p class="meta">Webサイト</p>
+            <h3 id="website-help-title">教室や小さなお店の1ページサイト制作</h3>
+            <p class="catalog-price">料金は事前にお見積もり</p>
+            <p class="catalog-description">活動内容や営業時間、場所、連絡先などを、スマートフォンで見やすい1ページにまとめます。</p>
+            <p class="catalog-description">写真や原稿はご用意いただき、Googleサイトを基本に、公開後はご自身で更新できる形でお渡しします。修正1回まで。決済や予約システムの開発、公開後の保守は含みません。</p>
+            <p class="catalog-description">制作例：<a href="https://sites.google.com/view/yasushiikeda/">コブ道場</a></p>
+          </div>
+        </article>
+      </div>
+      <p class="catalog-services-contact">ご希望の方は、直接お声がけください。</p>
     </section>"""

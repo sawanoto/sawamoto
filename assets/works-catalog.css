@@ -141,3 +141,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+.catalog-services .catalog-grid {
+  align-items: stretch;
+  gap: 1rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.catalog-service {
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: 0 clamp(1rem, 3vw, 1.5rem);
+  background: var(--white);
+}
+
+.catalog-service .catalog-price {
+  margin: .65rem 0 .85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-services-contact {
+  margin: 1rem 0 0;
+}
