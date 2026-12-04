@@ -1,5 +1,5 @@
 ---
-{"slug":"support-center-sakura-flexible-visit","id":"support-center-sakura-flexible-visit","title":"子どもの都合に合わせて ― さくら支援センター","written":"2026-11-30","draft":false,"period":"2026年11月30日訪問","category":"支援センター巡り","author":"澤本優哉","tags":["子育て","支援センター巡り","自由遊び"],"summary":"福島市渡利のさくら子育て支援センターへ。帰りたいと自分で先生に伝えた娘の姿と、子どもの様子に合わせて過ごせるありがたさを振り返ります。","series_id":"support-center-visits","visit_date":"2026-11-30","center":"さくら子育て支援センター","activity":"自由開放（園庭遊び・室内遊び）","play_type":"自由遊び","work_ids":[],"article_ids":["support-center-watching-over-2026"]}
+{"slug":"support-center-sakura-flexible-visit","id":"support-center-sakura-flexible-visit","title":"子どもの都合に合わせて ― さくら支援センター","written":"2026-11-30","published":"2026-12-03","draft":false,"period":"2026年11月30日訪問","category":"支援センター巡り","author":"澤本優哉","tags":["子育て","支援センター巡り","自由遊び"],"summary":"福島市渡利のさくら子育て支援センターへ。帰りたいと自分で先生に伝えた娘の姿と、子どもの様子に合わせて過ごせるありがたさを振り返ります。","series_id":"support-center-visits","visit_date":"2026-11-30","center":"さくら子育て支援センター","activity":"自由開放（園庭遊び・室内遊び）","play_type":"自由遊び","work_ids":[],"article_ids":["support-center-watching-over-2026"]}
 ---
 2026年11月30日、長女と福島市渡利のさくら支援センターへ行ってきました。
 
