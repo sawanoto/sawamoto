@@ -136,9 +136,10 @@ class DraftBuildTests(unittest.TestCase):
                               else "Use an ASCII slug", result.stderr)
 
     def test_public_reference_to_draft_fails_build(self):
-        work = next((self.root / "content/writing").glob("*.md"))
+        work = self.root / "content/writing/2026-11-29-sono-inu-wo-kudasai.md"
         _, metadata, body = work.read_text().split("---", 2)
         data = json.loads(metadata)
+        self.assertFalse(data.get("draft", False))
         data["article_ids"] = [SLUG]
         work.write_text("---\n" + json.dumps(data) + "\n---" + body)
         result = self.build()
