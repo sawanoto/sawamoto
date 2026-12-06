@@ -1488,5 +1488,33 @@
     "impression": "",
     "featured": false,
     "related_ids": []
+  },
+  {
+    "id": "book-089",
+    "title": "深い河",
+    "author": "遠藤周作",
+    "period": "社会人",
+    "period_note": "読了：2026年12月5日。",
+    "timelineDate": {
+      "startYear": 2026,
+      "endYear": 2026,
+      "month": 12,
+      "confidence": "confirmed",
+      "label": "2026年12月5日読了",
+      "basis": "著者から指定された読了日。"
+    },
+    "genres": ["日本文学"],
+    "medium": "Audible",
+    "status": "読了",
+    "reviews": [],
+    "impression": "",
+    "featured": false,
+    "related_ids": [],
+    "links": [
+      {
+        "label": "生きることに満足する――遠藤周作『深い河』を読んで",
+        "url": "https://sawanoto.github.io/sawamoto/writing/deep-river-living-contentment/"
+      }
+    ]
   }
 ]
