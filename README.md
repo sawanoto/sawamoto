@@ -70,6 +70,12 @@ LifeSketchの記事内にも作品を埋め込むときは、記事のメタデ�
 
 `content/writing/2026-10-14-support-center-halloween-craft.md` を手本に、`content/writing/` に新しい Markdown ファイルを作ります。冒頭の JSON に一意の `id`、`series_id: "support-center-visits"`、公開日 `published`、訪問日 `visit_date`（`YYYY-MM-DD`）、本人が確認した呼称の `center`、`activity`、短い `summary` を設定してください。任意の `play_type` には「制作遊び」などの一語を入れられます。記事を追加すると、`/writing/support-center-visits/` のシリーズ一覧に訪問日順で表示されます。シリーズ名や説明は `content/series.json` で変更できます。
 
+### 読書記録
+
+`/writing/reading/` は公開記事の `category` が `読書エッセイ` のものを自動抽出し、`published` の新しい順にタイトル・公開日・`summary` を表示します。記事ごとの `series_id` や一覧の手動更新は不要です。短い感想やオーディオブックの記録も同じカテゴリで追加でき、Writingの全記事一覧にも残ります。`draft: true` は掲載しません。
+
+カテゴリで抽出する連載を増やす場合は、`content/series.json` に一意の `id`・`slug`、`title`・`description` と抽出対象の `category` を追加します。`category` を持たない既存の支援センター巡りは、引き続き `series_id` と訪問日で抽出・表示します。
+
 本文には「体験したこと」「子どもの様子」「この遊びには、どんな意味がある？」「参考資料」を分けて記します。資料にない発達効果や、個別の子どもへの効果は断定しません。確認済みの公的資料・論文へのリンクを本文と参考資料に残してください。非公開の訪問メモや写真は公開リポジトリに置かず、掲載が決まった内容だけを追加してください。
 
 外部 URL は `http` / `https` のみ許可します。Markdown 本文は自分で確認した文章とリンクだけを入れてください。画像は公開を許可されたものだけを `assets/` などに配置してください。
