@@ -26,7 +26,7 @@ $env:SITE_BASE_PATH = "/"
 - 年表から記事へリンクする場合は、公開済みの記事の `id` を年表項目の `article_ids` に追加します（例：`"article_ids":["knitting-my-own-time"]`）。作品は `work_ids` に作品IDを追加します。未公開・存在しない記事IDは設定せず、記事公開後に追加してください。
 - Worksの作品カタログは `content/works-catalog.json` を編集します。[Worksの更新手順](docs/works-catalog.md)を参照してください。
 - 制作活動の記事は `content/writing/` で管理します。従来の制作物6件は `legacy-<slug>.md` に移動し、旧Works URLから転送します。公開日が不明のため `published` は補わず、確認できた制作時期だけを保持します。この6件のみ命名検証の例外です。
-- 記事：`content/writing/` に `YYYY-MM-DD-slug.md` を追加します。日付は初回公開日 `published` とし、訪問日・制作日とは区別します。URL用の `slug` を冒頭の JSON に必ず明記してください。本文は通常の Markdown なので、後の再編集や電子書籍化に再利用できます。
+- 記事：`content/writing/` に `YYYY-MM-DD-slug.md` を追加します。日付は初回公開日 `published` とします。新規の訪問記で初回公開日の指定がない場合は、確認せず訪問日を初回公開日に使用できます。明示された公開日・下書きの指定を優先し、既存記事の公開日は変更しません。訪問日 `visit_date`・制作時期 `period` はそれぞれ別の項目に記録します。URL用の `slug` を冒頭の JSON に必ず明記してください。本文は通常の Markdown なので、後の再編集や電子書籍化に再利用できます。
 - 書籍：`content/books.json` に実在する販売作品を追加すると Books ページとナビゲーションが生成されます。
 
 作品ファイルの例（**この例は公開データには含めません**）：
