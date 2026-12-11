@@ -18,13 +18,14 @@ $env:SITE_BASE_PATH = "/"
 
 - サイト名、トップの説明、About、関心、外部リンク：`content/site.json`。説明文は仮文なので自由に更新できます。
 - Aboutの「好きなもの」は `content/site.json` の `likes`、「普段の過ごし方」は `daily_life`、「最近気になっていること」は `interests` で編集します。一覧は配列の項目を追加・削除し、文章は文字列を変更して再ビルドしてください。
-- Aboutの制作物紹介は今回は追加していません。今後は `content/works/` や `content/writing/` の実在する作品・記事と、公開済みの画像を選んで紹介できます。編み物の既存記事は `content/writing/2026-10-14-mel-chan-knitted-vest.md`。写真の加工については同記事の注記を維持してください。
+- Aboutの制作物紹介は今回は追加していません。今後は `content/works-catalog.json` や `content/writing/` の実在する作品・記事と、公開済みの画像を選んで紹介できます。編み物の既存記事は `content/writing/2026-10-14-mel-chan-knitted-vest.md`。写真の加工については同記事の注記を維持してください。
 - Aboutの趣味一覧：`content/site.json` の `hobbies`。各カテゴリの `category` が見出し、`items` が趣味名の配列です。項目を追加・削除し、ビルドすると反映されます。現在・過去の趣味をまとめて掲載します。
 - Aboutの資格・検定一覧：`content/site.json` の `qualifications`。各分野の `category` が見出し、`items` が資格・検定名の配列です。取得済みの項目を追加・修正し、ビルドすると反映されます。
 - 年表：`content/timeline.json`。本人が確認し、公開可能な項目だけ追加してください。各項目の `importance` は `major`（大）、`medium`（中）、`minor`（小）から選びます。`date` は判明している精度で `YYYY` または `YYYY-MM` と記入し、表示文字列は `period` に設定します。`order` は新しい順の表示位置を決め、同じ年月の項目は任意の順序にできます。既存のIDは作品・記事からのリンクにも使われるため変更しないでください。
 - 年表の公開先は `/timeline/` に一本化しました。Aboutには入口だけを表示し、従来の生活年表アンカーも該当する統合記録へ転送します。
 - 年表から記事へリンクする場合は、公開済みの記事の `id` を年表項目の `article_ids` に追加します（例：`"article_ids":["knitting-my-own-time"]`）。作品は `work_ids` に作品IDを追加します。未公開・存在しない記事IDは設定せず、記事公開後に追加してください。
-- 作品：`content/works/` に英数字とハイフンのファイル名で `.md` を追加します。
+- Worksの作品カタログは `content/works-catalog.json` を編集します。[Worksの更新手順](docs/works-catalog.md)を参照してください。
+- 制作活動の記事は `content/writing/` で管理します。従来の制作物6件は `legacy-<slug>.md` に移動し、旧Works URLから転送します。公開日が不明のため `published` は補わず、確認できた制作時期だけを保持します。この6件のみ命名検証の例外です。
 - 記事：`content/writing/` に `YYYY-MM-DD-slug.md` を追加します。日付は初回公開日 `published` とします。新規の訪問記で初回公開日の指定がない場合は、確認せず訪問日を初回公開日に使用できます。明示された公開日・下書きの指定を優先し、既存記事の公開日は変更しません。訪問日 `visit_date`・制作時期 `period` はそれぞれ別の項目に記録します。URL用の `slug` を冒頭の JSON に必ず明記してください。本文は通常の Markdown なので、後の再編集や電子書籍化に再利用できます。
 - 書籍：`content/books.json` に実在する販売作品を追加すると Books ページとナビゲーションが生成されます。
 
@@ -45,7 +46,7 @@ LifeSketch作品は `url` に単独ページ、`interactive_url` に `https://sa
 
 LifeSketchの記事内にも作品を埋め込むときは、記事のメタデータに `interactive_url` を指定し、本文の表示したい位置に `<!-- interactive-work -->` を一行で置きます。外部作品はボタンを押すまで読み込みません。
 
-複数の動画を一つのプロジェクトとして掲載する場合は、同じ作品ファイルに `videos` 配列を追加します。各要素に `title`、`youtube_id`、`url`、`description`、必要なら `note` を設定します。先頭が代表動画になり、ほかの動画は閲覧者が「動画を読み込む」を押したときだけプレーヤーを読み込みます。公開されていない動画には `availability_note` を設定すると、再生ボタンの代わりにその説明を表示します。すべての動画に YouTube への直接リンクが表示されます。任意の `work_count` と `organization` は作品情報として表示されます。Works 一覧にはそのプロジェクトを一件として表示し、`thumbnail` には代表動画の画像を指定できます。実例は `content/works/university-coop-videos-2014.md` を参照してください。
+複数の動画を一つのプロジェクトとして掲載する場合は、同じ作品ファイルに `videos` 配列を追加します。各要素に `title`、`youtube_id`、`url`、`description`、必要なら `note` を設定します。先頭が代表動画になり、ほかの動画は閲覧者が「動画を読み込む」を押したときだけプレーヤーを読み込みます。公開されていない動画には `availability_note` を設定すると、再生ボタンの代わりにその説明を表示します。すべての動画に YouTube への直接リンクが表示されます。任意の `work_count` と `organization` は作品情報として表示されます。書き物一覧にはそのプロジェクトを一件として表示し、`thumbnail` には代表動画の画像を指定できます。実例は `content/writing/legacy-university-coop-videos-2014.md` を参照してください。
 
 記事ファイルは `published`（`YYYY-MM-DD`）、任意の制作時期 `period`、`updated`、`tags`、`work_ids` を設定します。作品と年表の `sort` は並び順用の文字列で、確認できる精度の年（`YYYY`）や年月日（`YYYY-MM-DD`）を設定できます。年表の各項目には `id`、`period`、`sort`、`title`、`summary`、`work_ids`、`article_ids` を設定します。各 ID はその種類の中で一意にし、関連 ID は実在する公開コンテンツを指してください。未公開コンテンツへの関連 ID はビルドエラーになります。
 
@@ -69,9 +70,25 @@ LifeSketchの記事内にも作品を埋め込むときは、記事のメタデ�
 
 `content/writing/2026-10-14-support-center-halloween-craft.md` を手本に、`content/writing/` に新しい Markdown ファイルを作ります。冒頭の JSON に一意の `id`、`series_id: "support-center-visits"`、公開日 `published`、訪問日 `visit_date`（`YYYY-MM-DD`）、本人が確認した呼称の `center`、`activity`、短い `summary` を設定してください。任意の `play_type` には「制作遊び」などの一語を入れられます。記事を追加すると、`/writing/support-center-visits/` のシリーズ一覧に訪問日順で表示されます。シリーズ名や説明は `content/series.json` で変更できます。
 
+### 読書記録
+
+`/writing/reading/` は公開記事の `category` が `読書エッセイ` のものを自動抽出し、`published` の新しい順にタイトル・公開日・`summary` を表示します。記事ごとの `series_id` や一覧の手動更新は不要です。短い感想やオーディオブックの記録も同じカテゴリで追加でき、Writingの全記事一覧にも残ります。`draft: true` は掲載しません。
+
+カテゴリで抽出する連載を増やす場合は、`content/series.json` に一意の `id`・`slug`、`title`・`description` と抽出対象の `category` を追加します。`category` を持たない既存の支援センター巡りは、引き続き `series_id` と訪問日で抽出・表示します。
+
 本文には「体験したこと」「子どもの様子」「この遊びには、どんな意味がある？」「参考資料」を分けて記します。資料にない発達効果や、個別の子どもへの効果は断定しません。確認済みの公的資料・論文へのリンクを本文と参考資料に残してください。非公開の訪問メモや写真は公開リポジトリに置かず、掲載が決まった内容だけを追加してください。
 
 外部 URL は `http` / `https` のみ許可します。Markdown 本文は自分で確認した文章とリンクだけを入れてください。画像は公開を許可されたものだけを `assets/` などに配置してください。
+
+## マージと同時に記事を公開するには
+
+公開する記事のPRでは、マージ前に次を揃えてください。
+
+- 冒頭のJSONに `"draft": false` を設定する。JSONの真偽値は小文字で、`FALSE` や文字列の `"false"` は使わない。
+- `"published": "YYYY-MM-DD"` に初回公開日を設定し、原稿ファイル名の日付も合わせる。`written` と `visit_date` はそのまま保持する。
+- 本文を確認し、PRの「Check content build」が成功してからmainへマージする。
+
+mainへのマージで「Deploy GitHub Pages」が自動実行されます。Actionsで成功したことを確認してください。`draft: true` の記事はマージしても掲載されません。今後Codexに依頼するときは「本文は確認後にマージする。マージしたら公開される状態（draft: false・公開日設定済み）でPRを作成し、今回はマージしない」と指定できます。
 
 ## GitHub Pages で公開
 
@@ -86,9 +103,11 @@ Codex Cloud での変更は検証ブランチと PR で確認し、本人が承�
 ## 構成
 
 - `build.py`：ページ、SEO メタデータ、サイトマップを生成
+- `scripts/check_seo.py`：生成後のサイトマップ、正規URL、検索対象ページへのHTMLリンクを検査。Search Consoleでの確認手順は [検索での発見とサイトマップ](docs/seo-search-console.md) を参照
 - `content/site.json`：共通文言
 - `content/timeline.json`：年表
-- `content/works/*.md`：作品
+- `content/works-catalog.json`：手仕事の作品
+- `content/writing/legacy-*.md`：従来の制作物から移した公開日不明の記事
 - `content/writing/*.md`：記事
 - `content/books.json`：将来の販売作品
 - `assets/style.css`：共通デザイン
@@ -393,9 +412,9 @@ Codex Cloud を含むエージェント向けの記事作成ルールは、リ�
 
 ### トップページの日英切り替え
 
-トップは単一URLのまま、`assets/home-i18n.js` により再読み込みなしで日本語・英語を切り替えます。初回はブラウザの第一優先言語が日本語なら日本語、それ以外は英語。手動選択は `localStorage` の `sawamoto.language` に保存し、次回から優先します。保存が禁止されていてもその場の切り替えは可能です。JavaScript無効時は日本語HTMLと既存リンクを利用でき、切り替えボタンは表示しません。
+トップは単一URLのまま、`assets/home-i18n.js` により再読み込みなしで日本語・英語を切り替えます。初回はブラウザの言語設定にかかわらず日本語を表示します。手動選択は `localStorage` の `sawamoto.language` に保存し、次回から優先します。保存が禁止されていてもその場の切り替えは可能です。JavaScript無効時は日本語HTMLと既存リンクを利用でき、切り替えボタンは表示しません。
 
-翻訳は `content/home-i18n.json` に一元管理します。`strings` は日本語原文と英訳の対応、`title` は日英のページタイトルです。トップのUI文言変更時は日本語原文と対応する英語の両方を更新してください。記事本文の英訳は必須ではなく、作品名・記事名は原則そのまま、翻訳がない説明やカテゴリも日本語のまま表示します。英語表示では日本語ページへの案内とカードの「Japanese」を表示します。季語の内容も日本語で維持します。
+翻訳は `content/home-i18n.json` に一元管理します。`strings` は日本語原文と英訳の対応、`title` と `description` は日英のページタイトルと概要です。トップのUI文言変更時は日本語原文と対応する英語の両方を更新してください。記事本文の英訳は必須ではなく、作品名・記事名は原則そのまま、翻訳がない説明やカテゴリも日本語のまま表示します。英語表示では日本語ページへの案内とカードの「Japanese」を表示します。季語の内容も日本語で維持します。
 
 `build.py` の `page()` がトップだけに辞書・JS・専用CSSを読み込みます。他のページを英語対応する場合は、そのページに必要な辞書と読み込み対象を追加し、対象DOMと日本語の言語指定を確認してください。大規模なフレームワークは不要です。既存URLと記事の `YYYY-MM-DD-slug.md` 命名規則、本文・公開状態は維持します。
 

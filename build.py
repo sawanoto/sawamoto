@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.sax.saxutils import escape as xml_escape
@@ -15,6 +16,7 @@ import markdown
 
 from gallery import render_galleries
 from kigo import load_kigo
+from works_catalog import render_catalog, yen
 from game_history import render_games
 from life_timeline import load_timeline, render_timeline, write_migration_artifacts, legacy_routes, redirect_document, redirect_data
 
@@ -59,6 +61,119 @@ def image_url(value: str) -> str:
     if value.startswith("assets/") and ".." not in value:
         return local(value)
     raise ValueError(f"Use a public assets/ path or HTTP(S) image URL: {value}")
+
+
+ABOUT_PATH = "about/"
+ABOUT_URL = ORIGIN + local(ABOUT_PATH)
+PERSON_ID = ABOUT_URL + "#person"
+WEBSITE_ID = ORIGIN + local("") + "#website"
+LANGUAGE = "ja"
+
+
+def person_reference() -> dict:
+    return {"@type": "Person", "@id": PERSON_ID, "name": SITE["name"], "url": ABOUT_URL}
+
+
+def absolute_image(value: str) -> str:
+    url = html.unescape(image_url(value))
+    return ORIGIN + url if url.startswith("/") else url
+
+
+def json_script_data(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def article_schema(item: dict, url: str) -> dict:
+    author = item.get("author")
+    if author and author not in {SITE["name"], SITE["name_en"]}:
+        raise ValueError(f"Unrecognized article author: {item['slug']}")
+    article = {
+        "@type": "BlogPosting", "@id": url + "#article", "url": url,
+        "headline": item["title"], "author": person_reference(),
+        "mainEntityOfPage": {"@id": url}, "inLanguage": LANGUAGE,
+        "isPartOf": {"@id": WEBSITE_ID},
+    }
+    for key, prop in (("summary", "description"), ("published", "datePublished"), ("updated", "dateModified")):
+        if item.get(key):
+            article[prop] = item[key]
+    image = item.get("hero_image") or next((x["src"] for x in item.get("gallery_images", [])), None) or item.get("thumbnail")
+    if image:
+        article["image"] = absolute_image(image)
+    if item.get("legacy_work_slug"):
+        article["about"] = work_schema(item, url)
+    if item.get("featured_work"):
+        article["about"] = {
+            "@type": "CreativeWork", "@id": url + "#work",
+            "name": item["featured_work"], "creator": {"@id": PERSON_ID},
+        }
+    return article
+
+
+def work_schema(item: dict, url: str) -> dict:
+    creator = {"@id": PERSON_ID}
+    work = {
+        "@type": "CreativeWork", "@id": url + "#work", "url": url,
+        "name": item["title"], "creator": creator, "mainEntityOfPage": {"@id": url},
+    }
+    if item.get("summary"):
+        work["description"] = item["summary"]
+    if item.get("thumbnail"):
+        work["image"] = absolute_image(item["thumbnail"])
+    if item.get("youtube_id"):
+        work.update({
+            "@type": "VideoObject",
+            "embedUrl": f'https://www.youtube-nocookie.com/embed/{item["youtube_id"]}',
+        })
+        if "image" in work:
+            work["thumbnailUrl"] = work["image"]
+    if item.get("url"):
+        work["sameAs"] = item["url"]
+    if item.get("schema_type") == "SoftwareApplication":
+        work["@type"] = "SoftwareApplication"
+    parts = [
+        {"@type": "Collection",
+         "creator": creator, **part}
+        for part in item.get("collection_parts", [])
+    ]
+    for video in item.get("videos", []):
+        if video.get("availability_note"):
+            continue
+        video_id = video["youtube_id"]
+        parts.append({
+            "@type": "VideoObject", "@id": f"{url}#video-{video_id}", "creator": creator,
+            "name": video["title"], "description": video["description"], "url": video["url"],
+            "embedUrl": f"https://www.youtube-nocookie.com/embed/{video_id}",
+            "thumbnailUrl": f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg",
+        })
+    if parts:
+        work["hasPart"] = parts
+    return work
+
+
+def page_schema(path: str, url: str, title: str, description: str, entity: dict | None) -> list[dict]:
+    page_data = {
+        "@type": "WebPage", "@id": url, "url": url, "name": title,
+        "description": description, "inLanguage": LANGUAGE, "isPartOf": {"@id": WEBSITE_ID},
+    }
+    if path == "":
+        return [page_data, {
+            "@type": "WebSite", "@id": WEBSITE_ID, "url": url, "name": SITE["name"],
+            "alternateName": SITE["name_en"], "description": description,
+            "inLanguage": LANGUAGE, "publisher": person_reference(),
+        }]
+    if path == ABOUT_PATH:
+        page_data.update({"@type": "ProfilePage", "mainEntity": {"@id": PERSON_ID}})
+        profiles = [link["url"] for group in ("links", "about_links")
+                    for link in SITE.get(group, []) if link.get("profile")]
+        return [page_data, {
+            **person_reference(), "alternateName": SITE["name_en"],
+            "description": SITE["profile_description"], "sameAs": profiles,
+            "mainEntityOfPage": {"@id": url},
+        }]
+    if entity:
+        page_data["mainEntity"] = {"@id": entity["@id"]}
+        return [page_data, entity]
+    return []
 
 
 def data_files(folder: str) -> list[dict]:
@@ -112,6 +227,26 @@ for item in WRITING:
         raise ValueError(f"Series article needs visit_date, center and activity: {item['slug']}")
 
 
+def series_entries(series: dict) -> list[dict]:
+    """Category series follow publication dates; visit series retain their visit order."""
+    category = series.get("category")
+    entries = [item for item in WRITING if (
+        item.get("category") == category if category else item.get("series_id") == series["id"]
+    )]
+    return sorted(entries, key=lambda item: item.get("published", "") if category
+                  else item.get("visit_date", item.get("published", "")), reverse=True)
+
+
+def series_row(item: dict, series: dict) -> str:
+    if series.get("category"):
+        meta = e(item.get("published", ""))
+        title = item["title"]
+    else:
+        meta = f'{e(item.get("visit_date", ""))} · {e(item.get("center", ""))}'
+        title = item.get("activity", item["title"])
+    return f'<li><p class="meta">{meta}</p><h2><a href="{local(f"writing/{item["slug"]}/")}">{e(title)}</a></h2><p>{e(item.get("summary", ""))}</p></li>'
+
+
 def related(ids: list[str], collection: dict, section: str) -> str:
     links = []
     for id_ in ids:
@@ -123,13 +258,23 @@ def related(ids: list[str], collection: dict, section: str) -> str:
     return '<ul class="link-list">' + "".join(links) + "</ul>" if links else ""
 
 
-def page(title: str, description: str, path: str, body: str) -> str:
+def page(title: str, description: str, path: str, body: str, *, indexable: bool = True, entity: dict | None = None) -> str:
     full_title = f"{title} | {SITE['name']}" if title else f"{SITE['name']} / {SITE['name_en']}"
     url = ORIGIN + local(path)
-    nav = [("Home", ""), ("About", "about/"), ("History", "timeline/"), ("Works", "works/"), ("Writing", "writing/"), ("Gallery", "gallery/handwork/")]
+    nav = [
+        ("Home", "ホーム", ""),
+        ("About", "自己紹介", "about/"),
+        ("History", "活動年表", "timeline/"),
+        ("Works", "作品", "works/"),
+        ("Writing", "文章", "writing/"),
+        ("Gallery", "ギャラリー", "gallery/handwork/"),
+    ]
     if BOOKS:
-        nav.append(("Books", "books/"))
-    nav_html = "".join(f'<a href="{local(p)}" {"aria-current=\"page\"" if p == path else ""}>{label}</a>' for label, p in nav)
+        nav.append(("Books", "本", "books/"))
+    nav_html = "".join(
+        f'<a href="{local(p)}" {"aria-current=\"page\"" if p == path else ""}>{ja if path == "" else en}</a>'
+        for en, ja, p in nav
+    )
     kigo_assets = (f'<link rel="stylesheet" href="{local("assets/kigo.css")}">'
                    f'<script src="{local("assets/kigo.js")}" defer></script>') if path == "" else ""
     timeline_script = ""
@@ -137,7 +282,7 @@ def page(title: str, description: str, path: str, body: str) -> str:
                       f'<script src="{local("assets/reading.js")}" defer></script>') if path == "reading/" else ""
     life_assets = (f'<link rel="stylesheet" href="{local("assets/life-timeline.css")}">'
                    f'<script src="{local("assets/life-timeline.js")}" defer></script>') if path == "timeline/" else ""
-    if path == "about/":
+    if path == ABOUT_PATH:
         anchors = {f"timeline-{x['id']}": f"timeline/#life-{x['id']}" for x in TIMELINE}
         timeline_script = f'<script id="timeline-redirect-data" type="application/json">{redirect_data(None, anchors, local)}</script><script src="{local("assets/timeline-redirect.js")}" defer></script>'
     seasonal_mark = '<span class="seasonal-mark" hidden aria-hidden="true"></span>'
@@ -146,16 +291,24 @@ def page(title: str, description: str, path: str, body: str) -> str:
     language_assets = ""
     language_switch = ""
     if path == "":
-        translations = (CONTENT / "home-i18n.json").read_text(encoding="utf-8")
-        translations = translations.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+        translations = json.loads((CONTENT / "home-i18n.json").read_text(encoding="utf-8"))
+        full_title = translations["title"]["ja"]
+        description = translations["description"]["ja"]
+        translations = json_script_data(translations)
         language_assets = (f'<script id="home-i18n" type="application/json">{translations}</script>'
                            f'<link rel="stylesheet" href="{local("assets/home-i18n.css")}">'
                            f'<script src="{local("assets/home-i18n.js")}" defer></script>')
         language_switch = ('<div class="language-switch" role="group" aria-label="Language / 言語" hidden>'
                            '<button type="button" data-language="ja" lang="ja" aria-pressed="true">日本語</button>'
                            '<button type="button" data-language="en" lang="en" aria-pressed="false">English</button></div>')
+    works_assets = f'<link rel="stylesheet" href="{local("assets/works-catalog.css")}">' if path == "works/" else ""
+    graph = page_schema(path, url, full_title, description, entity) if indexable else []
+    structured = f'<script type="application/ld+json">{json_script_data({"@context": "https://schema.org", "@graph": graph})}</script>' if graph else ""
+    is_article = entity and entity["@type"] == "BlogPosting"
+    og_type = "article" if is_article else "website"
+    og_image = f'<meta property="og:image" content="{e(entity["image"])}">' if entity and entity.get("image") else ""
     return f'''<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{LANGUAGE}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Google tag (gtag.js): config sends one page_view per document load. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V2C8N1DQLS"></script>
 <script>
@@ -165,11 +318,12 @@ def page(title: str, description: str, path: str, body: str) -> str:
   gtag('config', 'G-V2C8N1DQLS');
 </script>
 <meta name="theme-color" content="#f8f7f3"><title>{e(full_title)}</title><meta name="description" content="{e(description)}">
-<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="ja_JP">
+{'' if indexable else '<meta name="robots" content="noindex,follow">'}
+<link rel="canonical" href="{url}"><meta property="og:type" content="{og_type}"><meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{e(SITE['name'])}"><link rel="stylesheet" href="{local('assets/style.css')}?v={STYLE_VERSION}">
 <link rel="stylesheet" href="{local('assets/seasonal.css')}"><script src="{local('assets/seasonal.js')}" defer></script>
-{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
+{og_image}{structured}{works_assets}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
 <div class="brand-lockup"><a class="brand" href="{local('')}">{e(SITE['name'])}<small>{e(SITE['name_en'])}</small></a>{seasonal_mark}</div>
 <nav aria-label="メインナビゲーション">{nav_html}</nav>{language_switch}</header><main id="main">{body}</main>
 <footer class="footer"><span>{e(SITE['name'])} / {e(SITE['name_en'])}</span><a href="#main">上へ戻る ↑</a></footer></div></body></html>'''
@@ -199,11 +353,20 @@ def write(path: str, content: str) -> None:
     file.write_text(content, encoding="utf-8")
 
 
+def writing_sort_key(item: dict) -> tuple[str, str, str]:
+    """Newest publication first; use visit date to order same-day articles."""
+    return (item.get("published", ""), item.get("visit_date", ""), item["slug"])
+
+
 def card(item: dict, section: str) -> str:
     href = local(f"{section}/{item['slug']}/")
     image = f'<a class="card-image" href="{href}"><img src="{image_url(item["thumbnail"])}" alt="{e(item.get("thumbnail_alt", ""))}" loading="lazy"></a>' if item.get("thumbnail") else ""
     card_class = ("card card-writing-image" if section == "writing" else "card") if image else "card card-text"
     meta = " · ".join(e(value) for value in [item.get("period", item.get("date", "")), item.get("category", "")] if value)
+    if section == "writing":
+        meta = " · ".join(e(value) for value in [
+            item.get("published", ""), "公開" if item.get("published") else "", item.get("period", ""), item.get("category", "")
+        ] if value)
     count = f'<p class="meta">作品数：{e(item["work_count"])}</p>' if item.get("work_count") else ""
     return f'<article class="{card_class}">{image}<div class="card-body"><p class="meta">{meta}</p><h3><a href="{href}">{e(item["title"])}</a></h3><p>{e(item.get("list_summary", item.get("summary", "")))}</p>{count}</div></article>'
 
@@ -480,12 +643,13 @@ def build() -> None:
     verification_file = "google9f55b9147023d4f7.html"
     shutil.copyfile(ROOT / verification_file, OUT / verification_file)
 
-    recent_works = sorted(WORKS, key=lambda x: x.get("sort", x.get("date", "")), reverse=True)[:3]
-    recent_articles = sorted(WRITING, key=lambda x: x.get("published", ""), reverse=True)[:3]
-    works_home = "".join(card(x, "works") for x in recent_works) if recent_works else '<p class="empty">公開できる制作物を準備中です。</p>'
+    catalog_data = json.loads((CONTENT / "works-catalog.json").read_text(encoding="utf-8"))
+    recent_works = sorted(catalog_data["works"], key=lambda x: x.get("completedDate", ""), reverse=True)[:3]
+    recent_articles = sorted(WRITING, key=writing_sort_key, reverse=True)[:3]
+    works_home = "".join(f'<article class="card"><a href="{local("works/#work-" + x["id"])}"><img src="{image_url(x["images"][0]["src"])}" alt="{e(x["images"][0].get("alt", x["name"]))}" loading="lazy"></a><div class="card-body"><h3><a href="{local("works/#work-" + x["id"])}">{e(x["name"])}</a></h3><p>{yen(x["fixedBasePrice"]) if x.get("fixedBasePrice") is not None else "価格未設定"}</p></div></article>' for x in recent_works) if recent_works else '<p class="empty">公開できる制作物を準備中です。</p>'
     writing_home = "".join(card(x, "writing") for x in recent_articles) if recent_articles else '<p class="empty">記事を準備中です。</p>'
-    sketch_links = work_by_id["sketches-of-sound-and-movement"].get("featured_links", [])
-    life_links = work_by_id["lifesketch-doremi-pipes"].get("featured_links", [])
+    sketch_links = article_by_id["sketches-of-sound-and-movement"].get("featured_links", [])
+    life_links = article_by_id["lifesketch-doremi-pipes"].get("featured_links", [])
     website_links = json.loads((CONTENT / "gallery-websites.json").read_text(encoding="utf-8"))
     digital_galleries = '<section id="digital-gallery" class="gallery-links gallery-category" aria-labelledby="digital-gallery-title"><div class="section-head"><h2 id="digital-gallery-title">デジタル作品</h2></div>' + featured_links(sketch_links + life_links + website_links) + "</section>"
     about_galleries = featured_links(sketch_links + life_links)
@@ -494,48 +658,46 @@ def build() -> None:
     <p>{e(support["description"])}</p><p>{e(support["note"])}</p>
     <a class="button" href="{safe_url(support["url"])}" target="_blank" rel="noopener noreferrer">{e(support["label"])} <span aria-hidden="true">↗</span></a>
     <p class="support-external">外部サイトを新しいタブで開きます。</p></section>''' if support else ""
-    home = f'''<section class="hero"><p class="kicker">Personal site</p><h1>{e(SITE['name'])}<span>{e(SITE['name_en'])}</span></h1>
+    public_life_ids = {"life-" + x["id"] for x in TIMELINE if not x.get("draft") and not x.get("private") and x.get("public", True) and x.get("visibility", "public") == "public"}
+    latest_life = sorted((x for x in unified["records"] if x["sourceKind"] == "life" and x["id"] in public_life_ids and x["date"]["startYear"] is not None), key=lambda x: (x["date"]["startYear"], x["date"].get("month") or 0, x["metadata"].get("order", 0)), reverse=True)[:3]
+    life_home = '<ol class="home-timeline">' + ''.join(f'<li><span>{e(x["date"]["label"])}</span><a href="{local("timeline/#" + x["id"])}">{e(x["title"])}</a></li>' for x in latest_life) + '</ol>'
+    home = f'''<section class="hero"><p class="kicker">個人サイト</p><h1>{e(SITE['name'])}<span>{e(SITE['name_en'])}</span></h1>
     <p class="lead">{e(SITE['description'])}</p><p class="intro">{e(SITE['intro'])}</p>
-    <a class="button" href="{local('about/')}">澤本優哉について <span aria-hidden="true">→</span></a></section>
-    <section class="home-section">{section_head('01 / Writing', '文章・考察', 'writing/')}<div class="card-grid">{writing_home}</div></section>
-    <section class="home-section">{section_head('02 / Works', '制作物', 'works/')}<div class="card-grid">{works_home}</div></section>
-    <section class="home-section">{section_head('03 / Timeline', 'History', 'timeline/')}<p class="section-copy">活動の記録は、時期や公開範囲を確認しながら年表に加えていきます。</p></section>{support_html}'''
+    <a class="button" href="{local(ABOUT_PATH)}">{e(SITE['name'])}について <span aria-hidden="true">→</span></a></section>
+    <section class="home-section">{section_head('01 / 文章', '文章・考察', 'writing/')}<div class="card-grid">{writing_home}</div></section>
+    <section class="home-section">{section_head('02 / 作品', '作品', 'works/')}<div class="card-grid">{works_home}</div></section>
+    <section class="home-section">{section_head('03 / 年表', '活動の記録', 'timeline/')}{life_home}</section>{support_html}'''
     write("", page("", SITE["description"], "", home))
 
-    social = '<ul class="link-list">' + "".join(f'<li>{external(x["label"], x["url"])}</li>' for x in SITE.get("links", [])) + "</ul>" if SITE.get("links") else '<p class="empty">公開中の外部リンクはありません。</p>'
-    about_links = "".join(
-        f'<div class="hobby-group"><h3>{external(link["label"], link["url"])}</h3>'
-        f'<p class="section-copy">{e(link["description"])}</p></div>'
-        for link in SITE.get("about_links", [])
-    )
-    likes = "".join(f'<li>{e(x)}</li>' for x in SITE.get("likes", []))
-    interests = "".join(f'<li>{e(x)}</li>' for x in SITE.get("interests", []))
-    hobby_groups = []
-    for group in SITE.get("hobbies", []):
-        items = "".join(f'<li>{e(item)}</li>' for item in group["items"])
-        hobby_groups.append(f'<div class="hobby-group"><h3>{e(group["category"])}</h3><ul class="chips">{items}</ul></div>')
-    hobbies = f'<section class="content-section" id="hobbies">{section_head("Hobbies", "趣味")}<p class="section-copy">現在楽しんでいることや、過去に取り組んだこと。</p><div class="hobby-grid">{"".join(hobby_groups)}</div></section>' if hobby_groups else ""
+    links = {x["url"]: x for x in sketch_links + life_links + SITE.get("links", []) + SITE.get("about_links", [])}
+    links.setdefault("https://github.com/sawanoto", {"label": "GitHub", "url": "https://github.com/sawanoto"})
+    about_links = '<ul class="about-text-links">' + ''.join(f'<li>{external(x["label"], x["url"])}</li>' for x in links.values()) + '</ul>'
+    hobby_items = list(dict.fromkeys(SITE.get("likes", []) + SITE.get("interests", []) + [x for group in SITE.get("hobbies", []) for x in group["items"]]))
+    hobbies = '<section class="content-section" id="hobbies">' + section_head('Hobbies', '趣味') + '<ul class="chips">' + ''.join(f'<li>{e(x)}</li>' for x in hobby_items) + '</ul></section>'
     qualification_groups = []
     for group in SITE.get("qualifications", []):
         items = "".join(f'<li>{e(item)}</li>' for item in group["items"])
         qualification_groups.append(f'<div class="hobby-group"><h3>{e(group["category"])}</h3><ul class="chips">{items}</ul></div>')
     qualifications = f'<section class="content-section" id="qualifications">{section_head("Qualifications", "資格・検定")}<div class="hobby-grid">{"".join(qualification_groups)}</div></section>' if qualification_groups else ""
-    about = f'''<div class="page-heading"><p class="kicker">About</p><h1>澤本優哉について</h1><p>{e(SITE['about'])}</p></div>
-    <section class="content-section" id="likes">{section_head('Favorites', '好きなもの')}<ul class="chips">{likes}</ul>
-    <div class="hobby-group about-daily-life" id="daily-life"><h3>普段の過ごし方</h3><p class="section-copy">{e(SITE.get('daily_life', ''))}</p></div></section>
-    <section class="content-section" id="interests">{section_head('Interests', '最近気になっていること')}<ul class="chips">{interests}</ul></section>
+    profile_title = f"{SITE['name']}について"
+    about = f'''<div class="page-heading" id="person"><p class="kicker">About</p><h1>{e(profile_title)}</h1><p lang="en">{e(SITE['name_en'])}</p><p>{e(SITE['profile_description'])}</p><p>{e(SITE['about'])}</p></div>
+    <section class="content-section" aria-labelledby="profile-activities"><h2 id="profile-activities">創作活動</h2><ul class="link-list">
+    <li><a href="{local('writing/')}">文章・考察</a></li>
+    <li><a href="{local('works/')}">制作物</a></li>
+    <li><a href="{local('gallery/handwork/')}">作品ギャラリー</a></li>
+    <li><a href="{local('timeline/')}">活動年表</a></li></ul></section>
     {hobbies}
-    <section class="content-section" id="timeline">{section_head('Timeline', '活動の記録')}<p><a class="button" href="{local('timeline/')}">作品との出会いも、生活も。人生年表を見る →</a></p></section>
-    <section class="content-section">{section_head('Elsewhere', '外部リンク')}{about_galleries}{social}</section>
     {qualifications}
-    <section class="content-section" id="external-links">{section_head('Links', '外部リンク')}<div class="hobby-grid">{about_links}</div></section>'''
-    write("about", page("About", "澤本優哉のプロフィールと活動の記録。", "about/", about))
+    <section class="content-section" id="external-links">{section_head('Links', '外部リンク')}{about_links}</section>'''
+    write(ABOUT_PATH.rstrip("/"), page(profile_title, SITE["profile_description"], ABOUT_PATH, about))
 
     write("handcraft-shop", page("澤本家 手しごと商店", "まだ存在しない、家族のお店。手しごと市への架空の出店を想像し、少しずつ試作する創作プロジェクト。", "handcraft-shop/", render_handcraft(CONTENT, e, local, image_url)))
 
-    works_list = "".join(card(x, "works") for x in sorted(WORKS, key=lambda x: x.get("sort", ""), reverse=True)) if WORKS else '<p class="empty">公開できる制作物を準備中です。作品を確認後、ここに追加します。</p>'
-    write("works", page("Works", "澤本優哉の制作物。", "works/", f'<div class="page-heading"><p class="kicker">Works</p><h1>制作物</h1><p><a href="{local("gallery/children/")}">子どもの制作ギャラリー</a> · <a href="{local("gallery/handwork/")}">手仕事・実物作品ギャラリー</a></p><p>形式や時期を問わず、公開できる作品を掲載します。</p></div><section class="writing-series" aria-labelledby="craft-project-title"><h2 id="craft-project-title">構想中の創作企画</h2><p><a href="{local("handcraft-shop/")}">澤本家 手しごと商店 →</a></p><p>まだ存在しない、家族のお店。まずは想像するところから。</p></section><div class="card-grid listing">{works_list}</div>'))
-    for item in WORKS:
+    catalog = render_catalog(CONTENT / "works-catalog.json", e, local, image_url)
+    write("works", page("作品カタログ / Works", "制作した作品の紹介、販売と受注制作のご案内。", "works/", catalog))
+    for item in WRITING:
+        if not item.get("legacy_work_slug"):
+            continue
         youtube_id = item.get("youtube_id")
         if item.get("videos"):
             media = ""
@@ -560,21 +722,31 @@ def build() -> None:
         related_html = f'<aside class="related"><h2>関連する記録</h2>{article_links}{timeline_links}</aside>' if article_links or timeline_links else ""
         body = markdown.markdown(item["body"], extensions=["extra", "sane_lists"])
         heading_meta = " · ".join(e(value) for value in [item.get("period", ""), item.get("category", "")] if value)
-        detail = f'<div class="detail-heading"><a class="back" href="{local("works/")}">← Works</a><p class="meta">{heading_meta}</p><h1>{e(item["title"])}</h1><p class="lead">{e(item.get("summary", ""))}</p></div>{gallery_links}{media}{link}{info}{video_gallery}<article class="prose">{body}</article>{work_highlights}{related_html}'
-        write(f'works/{item["slug"]}', page(item["title"], item.get("summary", ""), f'works/{item["slug"]}/', detail))
+        detail = f'<div class="detail-heading"><a class="back" href="{local("writing/")}">← Writing</a><p class="meta">{heading_meta}</p><h1>{e(item["title"])}</h1><p class="lead">{e(item.get("summary", ""))}</p></div>{gallery_links}{media}{link}{info}{video_gallery}<article class="prose">{body}</article>{work_highlights}{related_html}'
+        detail += f'<p class="article-author">著者：<a rel="author" href="{local(ABOUT_PATH)}">{e(SITE["name"])}</a></p>'
+        path = f'writing/{item["slug"]}/'
+        write(path.rstrip("/"), page(item["title"], item.get("summary", ""), path, detail,
+                                     entity=article_schema(item, ORIGIN + local(path))))
 
-    writing_list = "".join(card(x, "writing") for x in sorted(WRITING, key=lambda x: x.get("published", ""), reverse=True)) if WRITING else '<p class="empty">公開する記事を準備中です。</p>'
-    series_links = "".join(f'<li><a href="{local(f"writing/{series["slug"]}/")}"><strong>{e(series["title"])}</strong><span>{e(series["description"])}</span><span aria-hidden="true">→</span></a></li>' for series in SERIES if any(x.get("series_id") == series["id"] for x in WRITING))
+        old_path = f'works/{item["legacy_work_slug"]}'
+        REDIRECTS[old_path] = {"target": f'writing/{item["slug"]}/', "anchors": {}, "label": "書き物"}
+        write(old_path, "")
+
+    writing_list = "".join(card(x, "writing") for x in sorted(WRITING, key=writing_sort_key, reverse=True)) if WRITING else '<p class="empty">公開する記事を準備中です。</p>'
+    series_links = "".join(f'<li><a href="{local(f"writing/{series["slug"]}/")}"><strong>{e(series["title"])}</strong><span>{e(series["description"])}</span><span aria-hidden="true">→</span></a></li>' for series in SERIES if series_entries(series))
     series_html = f'<section class="writing-series"><h2>連載</h2><ul>{series_links}</ul></section>' if series_links else ""
-    write("writing", page("Writing", "澤本優哉の文章と考察。", "writing/", f'<div class="page-heading"><p class="kicker">Writing</p><h1>文章・考察</h1><p>制作の記録や、日々考えたことを文章で残します。</p></div>{series_html}<div class="card-grid listing">{writing_list}</div>'))
+    craft_note = f'<p><a href="{local("handcraft-shop/")}">構想ノート「澤本家 手しごと商店」 →</a></p>'
+    write("writing", page("Writing", "澤本優哉の文章と考察。", "writing/", f'<div class="page-heading"><p class="kicker">Writing</p><h1>文章・考察</h1><p>制作の記録や、日々考えたことを文章で残します。</p></div>{series_html}<div class="card-grid listing">{writing_list}</div>{craft_note}'))
     for series in SERIES:
-        entries = sorted((x for x in WRITING if x.get("series_id") == series["id"]), key=lambda x: x.get("visit_date", x.get("published", "")), reverse=True)
+        entries = series_entries(series)
         if not entries:
             continue
-        rows = "".join(f'<li><p class="meta">{e(item.get("visit_date", ""))} · {e(item.get("center", ""))}</p><h2><a href="{local(f"writing/{item["slug"]}/")}">{e(item.get("activity", item["title"]))}</a></h2><p>{e(item.get("summary", ""))}</p></li>' for item in entries)
+        rows = "".join(series_row(item, series) for item in entries)
         series_body = f'<div class="page-heading"><a class="back" href="{local("writing/")}">← Writing</a><p class="kicker">Series</p><h1>{e(series["title"])}</h1><p>{e(series["description"])}</p></div><ol class="series-list">{rows}</ol>'
         write(f'writing/{series["slug"]}', page(series["title"], series["description"], f'writing/{series["slug"]}/', series_body))
     for item in WRITING:
+        if item.get("legacy_work_slug"):
+            continue
         body = markdown.markdown(item["body"], extensions=["extra", "sane_lists"])
         if item.get("interactive_url"):
             if body.count("<!-- interactive-work -->") != 1:
@@ -588,7 +760,9 @@ def build() -> None:
                 raise ValueError(f"Place one image-gallery marker in: {item['slug']}")
             body = body.replace("<!-- image-gallery -->", gallery_html)
         tags = "".join(f'<li>{e(t)}</li>' for t in item.get("tags", []))
-        updated = f' · 更新 {e(item["updated"])}' if item.get("updated") else ""
+        published = f'<time datetime="{e(item["published"])}">{e(item["published"])}</time>'
+        updated = f' · 更新 <time datetime="{e(item["updated"])}">{e(item["updated"])}</time>' if item.get("updated") else ""
+        author = f'<p class="meta">著者 <a rel="author" href="{local(ABOUT_PATH)}">{e(SITE["name"])}</a></p>'
         related_works = related(item.get("work_ids", []), work_by_id, "works")
         related_articles = related(item.get("article_ids", []), article_by_id, "writing")
         hero = f'<figure class="article-hero"><img src="{image_url(item["hero_image"])}" alt="{e(item.get("hero_image_alt", ""))}"><figcaption>{e(item.get("hero_caption", ""))}</figcaption></figure>' if item.get("hero_image") else ""
@@ -597,8 +771,11 @@ def build() -> None:
         back_path = f'writing/{series["slug"]}/' if series else 'writing/'
         back_label = series["title"] if series else 'Writing'
         visit_facts = f'<dl class="work-facts visit-facts"><div><dt>訪問日</dt><dd>{e(item["visit_date"])}</dd></div><div><dt>場所</dt><dd>{e(item["center"])}</dd></div><div><dt>活動</dt><dd>{e(item["activity"])}</dd></div></dl>' if series and all(item.get(x) for x in ("visit_date", "center", "activity")) else ""
-        detail = f'<div class="detail-heading"><a class="back" href="{local(back_path)}">← {e(back_label)}</a><p class="meta">{e(item.get("published", ""))}{updated} · {e(item.get("category", ""))} · {e(item.get("period", ""))}</p><h1>{e(item["title"])}</h1><p class="lead">{e(item.get("summary", ""))}</p><ul class="chips">{tags}</ul></div>{hero}{visit_facts}<article class="prose">{body}</article>{related_html}'
-        write(f'writing/{item["slug"]}', page(item.get("seo_title", item["title"]), item.get("meta_description", item.get("summary", "")), f'writing/{item["slug"]}/', detail))
+        detail = f'<div class="detail-heading"><a class="back" href="{local(back_path)}">← {e(back_label)}</a><p class="meta">{published}{updated} · {e(item.get("category", ""))} · {e(item.get("period", ""))}</p><h1>{e(item["title"])}</h1>{author}<p class="lead">{e(item.get("summary", ""))}</p><ul class="chips">{tags}</ul></div>{hero}{visit_facts}<article class="prose">{body}</article>{related_html}'
+        path = f'writing/{item["slug"]}/'
+        write(path.rstrip("/"), page(item.get("seo_title", item["title"]),
+                                     item.get("meta_description", item.get("summary", "")),
+                                     path, detail, entity=article_schema(item, ORIGIN + local(path))))
 
     write("reading", page("読書遍歴", "読んできた本と、そのときの感想。年代別・ジャンル別に振り返る読書の記録。", "reading/", reading_page()))
 
@@ -618,14 +795,22 @@ def build() -> None:
 
     render_galleries(CONTENT, write, page, local, e, external, digital_galleries)
 
-    # Use pages actually written to dist, so the sitemap cannot list missing pages.
+    # Use published, indexable pages actually written to dist.
+    article_dates = {}
+    for item in WRITING:
+        modified = item.get("updated") or item.get("published")
+        if modified:
+            date.fromisoformat(modified)
+            article_dates[f'writing/{item["slug"]}/'] = modified
     paths = []
     for file in sorted(OUT.rglob("index.html")):
         if file.relative_to(OUT).parent.as_posix() in REDIRECTS:
             continue
+        if '<meta name="robots" content="noindex' in file.read_text(encoding="utf-8"):
+            continue
         folder = file.relative_to(OUT).parent.as_posix()
         paths.append("" if folder == "." else f"{folder}/")
-    urls = "".join(f'<url><loc>{xml_escape(ORIGIN + local(x))}</loc></url>' for x in paths)
+    urls = "".join(f'<url><loc>{xml_escape(ORIGIN + local(x))}</loc>' + (f'<lastmod>{article_dates[x]}</lastmod>' if x in article_dates else '') + '</url>' for x in paths)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
     (OUT / "robots.txt").write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN + local("sitemap.xml")}\n', encoding="utf-8")
 

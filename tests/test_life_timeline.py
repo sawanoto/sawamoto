@@ -181,7 +181,8 @@ class LifeTimelineTests(unittest.TestCase):
         self.assertEqual(self.records['game-pikmin']['date']['confidence'], 'unknown')
         self.assertEqual(self.records['anime-doraemon']['metadata']['releaseYear'], 1979)
         self.assertGreaterEqual(self.records['anime-doraemon']['date']['startYear'], 1995)
-        self.assertEqual(self.records['life-first-child-parental-leave']['date']['confidence'], 'unknown')
+        self.assertEqual(self.records['life-first-child-parental-leave']['date']['startYear'], 2024)
+        self.assertEqual(self.records['life-first-child-parental-leave']['date']['month'], 6)
         self.assertEqual(len(self.records['game-minecraft']['date']['ranges']), 2)
         # Month order is numeric, so October follows July rather than preceding it.
         july = list(self.records).index('life-second-child-birth-2026')
