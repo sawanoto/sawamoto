@@ -20,7 +20,7 @@ class DraftBuildTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for folder in ("content", "assets"):
             shutil.copytree(ROOT / folder, self.root / folder)
-        for name in ("build.py", "gallery.py", "kigo.py", "game_history.py", "life_timeline.py", "google9f55b9147023d4f7.html"):
+        for name in ("build.py", "gallery.py", "kigo.py", "game_history.py", "life_timeline.py", "works_catalog.py", "google9f55b9147023d4f7.html"):
             shutil.copy(ROOT / name, self.root / name)
         self.article = self.root / "content/writing" / "2026-10-17-while-clouds-change-color.md"
         _, metadata, self.body = self.article.read_text().split("---", 2)
@@ -72,6 +72,27 @@ class DraftBuildTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_hidden()
 
+    def test_writing_cards_use_publication_then_visit_date(self):
+        # An older visit published later must precede a newer visit published earlier.
+        fixtures = [
+            ("zzz-old-visit", "9999-12-30", "2000-01-01"),
+            ("aaa-new-visit", "9999-12-30", "2000-01-02"),
+            ("latest-publication", "9999-12-31", "1999-01-01"),
+        ]
+        for slug, published, visit in fixtures:
+            metadata = dict(slug=slug, id=slug, title=slug, published=published,
+                            visit_date=visit, period=f"{visit}訪問")
+            (self.root / "content/writing" / f"{published}-{slug}.md").write_text(
+                "---\n" + json.dumps(metadata) + "\n---\n本文\n")
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for path in ("index.html", "writing/index.html"):
+            html = (self.root / "dist" / path).read_text()
+            positions = [html.index(f'writing/{slug}/') for slug in
+                         ("latest-publication", "aaa-new-visit", "zzz-old-visit")]
+            self.assertEqual(positions, sorted(positions))
+            self.assertIn("9999-12-31 · 公開 · 1999-01-01訪問", html)
+
     def test_non_boolean_draft_fails_closed(self):
         for value in ("true", "false", "", 0, 1, None):
             with self.subTest(value=value):
@@ -115,9 +136,10 @@ class DraftBuildTests(unittest.TestCase):
                               else "Use an ASCII slug", result.stderr)
 
     def test_public_reference_to_draft_fails_build(self):
-        work = next((self.root / "content/works").glob("*.md"))
+        work = self.root / "content/writing/2026-11-29-sono-inu-wo-kudasai.md"
         _, metadata, body = work.read_text().split("---", 2)
         data = json.loads(metadata)
+        self.assertFalse(data.get("draft", False))
         data["article_ids"] = [SLUG]
         work.write_text("---\n" + json.dumps(data) + "\n---" + body)
         result = self.build()

@@ -1,0 +1,168 @@
+{
+  "pricing": {
+    "hourlyRate": 1000,
+    "friendsDiscountPercent": 50
+  },
+  "works": [
+    {
+      "id": "arm-warmers",
+      "name": "アームウォーマー",
+      "category": "アームウォーマー",
+      "images": [
+        {
+          "src": "assets/images/galleries/9006be16-ab87-4ab3-8c59-ebfc921ea8a6.jpg",
+          "alt": "手編みのアームウォーマー"
+        }
+      ],
+      "material": "メリノウール70%、アクリル30%",
+      "dimensions": "全長35cm",
+      "description": "親指穴のある手編みのアームウォーマーです。価格は左右1組分です。",
+      "attributes": {
+        "使用した毛糸の量": "2玉"
+      },
+      "fixedBasePrice": 9000
+    },
+    {
+      "id": "knit-cap",
+      "name": "ニット帽",
+      "category": "帽子",
+      "images": [
+        {
+          "src": "assets/images/galleries/bc0863f5-6f5c-44ad-9320-162d91b40935.jpg",
+          "alt": "ニット帽"
+        }
+      ],
+      "completedDate": "2026-11-25",
+      "description": "120目\n二目ゴム編み12cm\nメリヤス編み10cm\n10目に一度の減らし目とメリヤス編みを交互に20段",
+      "materialCost": null,
+      "productionMinutes": 720,
+      "status": null,
+      "madeToOrder": null,
+      "technique": "二目ゴム編み、メリヤス編み",
+      "attributes": {
+        "使用した毛糸": "アメリー"
+      },
+      "fixedBasePrice": 9000
+    },
+    {
+      "id": "womens-neck-warmer",
+      "name": "ネックウォーマー（女性用）",
+      "category": "ネックウォーマー",
+      "images": [
+        {
+          "src": "assets/images/galleries/f99c8ab3-f574-498f-a130-ad0262dcbb8d.jpg",
+          "alt": "ネックウォーマー（女性用）"
+        }
+      ],
+      "completedDate": "2026-11-21",
+      "material": "メリノウール70%、アクリル30%",
+      "description": "108目で編んだネックウォーマーです。",
+      "materialCost": null,
+      "productionMinutes": 420,
+      "status": null,
+      "madeToOrder": null,
+      "dimensions": "高さ15cm",
+      "attributes": {
+        "使用した毛糸": "ハマナカ アメリー"
+      },
+      "fixedBasePrice": 7000
+    },
+    {
+      "id": "child-knit-cap",
+      "name": "ニット帽（子供用）",
+      "category": "帽子",
+      "images": [
+        {
+          "src": "assets/images/galleries/82403e4e-dbe3-4dd2-a7ce-8ed7b58db583.jpg",
+          "alt": "ニット帽（子供用）"
+        }
+      ],
+      "completedDate": "2026-11-18",
+      "description": "100目\n二目ゴム編み9cm\nメリヤス9cm\n以降毎段左上二目一度で減らし目",
+      "materialCost": null,
+      "productionMinutes": 360,
+      "status": "not_for_sale",
+      "madeToOrder": null,
+      "color": "赤",
+      "technique": "二目ゴム編み、メリヤス編み",
+      "attributes": {
+        "使用した毛糸": "アメリー（1玉）"
+      },
+      "fixedBasePrice": 6000
+    },
+    {
+      "id": "vest",
+      "name": "ベスト",
+      "category": "ベスト",
+      "images": [
+        {
+          "src": "assets/images/galleries/2e49334f-871c-4fb1-9cc4-c21327aaa2ef.jpg",
+          "alt": "ベスト"
+        }
+      ],
+      "completedDate": "2026-11-15",
+      "material": "メリノウール70%、アクリル30%",
+      "materialCost": null,
+      "productionMinutes": 3000,
+      "status": null,
+      "madeToOrder": null,
+      "fixedBasePrice": 50000,
+      "productionTimeMinimum": true
+    },
+    {
+      "id": "mel-chan-vest",
+      "name": "メルちゃんのベスト",
+      "category": "人形の服",
+      "images": [
+        {
+          "src": "assets/images/galleries/6ce7cad4-3837-4dfb-81e8-b97cdfd17bde.jpg",
+          "alt": "メルちゃんベスト"
+        }
+      ],
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null,
+      "color": "からし色",
+      "technique": "棒針編み（メリヤス編み）",
+      "description": "自分用のベストを編む前の練習として作った、人形用のベストです。首まわりにふくらみがあり、前身頃はVネックに挑戦しました。",
+      "fixedBasePrice": 10000
+    },
+    {
+      "id": "neck-warmer",
+      "name": "ネックウォーマー（男性用）",
+      "category": "ネックウォーマー",
+      "images": [
+        {
+          "src": "assets/images/galleries/6af4f6a5-c90a-4019-8740-acfc60854e37.jpg",
+          "alt": "ネックウォーマー"
+        }
+      ],
+      "completedDate": "2026-10-08",
+      "material": "メリノウール",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null,
+      "fixedBasePrice": 9000
+    },
+    {
+      "id": "wool-cap",
+      "name": "帽子",
+      "category": "帽子",
+      "images": [
+        {
+          "src": "assets/images/galleries/217e12d6-385b-479b-88c2-4902a9a6706e.jpg",
+          "alt": "帽子"
+        }
+      ],
+      "completedDate": "2026-10-01",
+      "material": "メリノウール",
+      "materialCost": null,
+      "productionMinutes": null,
+      "status": null,
+      "madeToOrder": null,
+      "fixedBasePrice": 9000
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 ---
-{"id":"louvre-viewing-notes","slug":"louvre-viewing-notes","title":"ルーヴル展、鑑賞メモ【第三部】","draft":false,"published":"2026-12-14","written":"2026-11-15","visit_date":"2026-11-12","period":"2026年11月12日鑑賞","category":"エッセイ","tags":["ルーヴル展","レオナルド・ダ・ヴィンチ","美術"],"summary":"一枚の肖像画を見るために訪れた展覧会で、ほかの作品にも目を向けた。会場を歩いた順に残した鑑賞メモ。","work_ids":[]}
+{"id":"louvre-viewing-notes","slug":"louvre-viewing-notes","title":"ルーヴル展、鑑賞メモ【第三部】","draft":true,"written":"2026-11-15","visit_date":"2026-11-12","period":"2026年11月12日鑑賞","category":"エッセイ","tags":["ルーヴル展","レオナルド・ダ・ヴィンチ","美術"],"summary":"一枚の肖像画を見るために訪れた展覧会で、ほかの作品にも目を向けた。会場を歩いた順に残した鑑賞メモ。","work_ids":[]}
 ---
 2026年11月12日に訪れたルーヴル展の記録、第三部である。
 

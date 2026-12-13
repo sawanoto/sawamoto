@@ -4,5 +4,12 @@
     "slug": "support-center-visits",
     "title": "支援センター巡り",
     "description": "育休中に娘と訪れた支援センターでの体験と、その遊びについて後から調べたことを記録します。"
+  },
+  {
+    "id": "reading",
+    "slug": "reading",
+    "title": "読書記録",
+    "description": "読んだ本や聴いた本について、印象に残ったことや、そこから考えたことを記録します。",
+    "category": "読書エッセイ"
   }
 ]

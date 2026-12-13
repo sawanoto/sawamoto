@@ -345,7 +345,7 @@ def render_timeline(data, local, e, external, image_url):
     by_id = {record["id"]: record for record in data["records"]}
 
     def initially_visible(record):
-        return record["sourceKind"] == "life" and record["metadata"].get("importance", "medium") != "minor"
+        return record["sourceKind"] == "life" and record["metadata"].get("importance", "medium") == "major"
 
     visible = [record for record in data["records"] if initially_visible(record)]
     visible_periods = {record["periodId"] for record in visible}
@@ -392,18 +392,18 @@ def render_timeline(data, local, e, external, image_url):
     sections = []
     for period in data["periods"]:
         entries = [x for x in data["entries"] if x["periodId"] == period["id"]]
-        if not entries and period != data["periods"][0]:
+        if not entries:
             continue
         bounds = '' if period["startYear"] is None else f' data-start-year="{period["startYear"]}" data-end-year="{period["endYear"]}"'
         sections.append(f'<section class="life-year" data-year="{e(period["id"])}" {"" if period["id"] in visible_periods else "hidden"}{bounds}><h2 id="year-{e(period["id"])}">{e(period["label"])}</h2><ol>{"".join(entry_html(x) for x in entries)}</ol></section>')
     buttons = "".join(f'<button type="button" data-genre="{e(key)}" aria-pressed="{str(key == "life").lower()}" aria-controls="life-years">{e(label)}</button>' for key, label in data["genres"].items())
-    importance = "".join(f'<button type="button" data-importance-filter="{key}" aria-pressed="{str(key == "medium").lower()}" aria-controls="life-years">{label}</button>' for key, label in [("major", "大のみ"), ("medium", "大・中"), ("all", "すべて（大・中・小）")])
+    importance = '<button type="button" data-importance-filter="all" aria-pressed="false" aria-controls="life-years">さらに詳しく見る</button>'
     notes = notes_html([x for x in data["notes"] if not x.get("entryId")])
     jumps = "".join(f'<li {"" if p["id"] in visible_periods else "hidden"}><a href="#year-{e(p["id"])}" data-year-jump="{e(p["id"])}">{e(p["label"])}</a></li>' for p in data["periods"] if any(x["periodId"] == p["id"] for x in data["entries"]))
-    return f'''<div class="page-heading"><p class="kicker">Life timeline / 1995 —</p><h1>History</h1><p>人生の節目や印象に残る経験をたどる人生年表です。アニメ・映画・読書・ゲーム・音楽の記録は、それぞれのカテゴリーから読めます。</p></div>
-    <div class="life-timeline"><div class="life-filters" role="group" aria-label="年表のジャンル" hidden>{buttons}</div><div class="life-filters life-importance" role="group" aria-label="人生の重要度" hidden>{importance}</div><p class="life-status" role="status" aria-live="polite" data-timeline-status>人生（大・中）：{len(visible)}項目（{len(visible)}記録）</p>
-    <p class="timeline-lead" data-category-description>人生の節目や経験を一件ずつ表示しています。重要度は、大：人生に大きな影響を与えた出来事、中：印象に残る経験や挑戦、小：小さな出来事や日々の記録です。</p>
-    <nav class="life-jumps" aria-label="年表の年代"><ul>{jumps}</ul></nav><noscript><p>人生の「大・中」を表示しています。カテゴリー・重要度の切り替えにはJavaScriptを有効にしてください。</p></noscript>
+    return f'''<div class="page-heading"><p class="kicker">Life timeline / 1995 —</p><h1>History <span class="life-heading-subtitle">人生年表</span></h1></div>
+    <div class="life-timeline"><div class="life-filters" role="group" aria-label="年表のジャンル" hidden>{buttons}</div><div class="life-filters life-importance" role="group" aria-label="人生の重要度" hidden>{importance}</div><p class="life-status" role="status" aria-live="polite" data-timeline-status>人生：{len(visible)}項目（{len(visible)}記録）</p>
+    <p class="timeline-lead" data-category-description hidden></p>
+    <nav class="life-jumps" aria-label="年表の年代"><ul>{jumps}</ul></nav><noscript><p>人生の重要度「大」を表示しています。カテゴリー・重要度の切り替えにはJavaScriptを有効にしてください。</p></noscript>
     <div class="life-years" id="life-years">{"".join(sections)}</div><p class="empty" data-timeline-empty hidden>このジャンルの記録はまだありません。</p>
     <section class="life-context" hidden aria-labelledby="life-context-heading"><h2 id="life-context-heading">記録の背景</h2>{notes}</section></div>'''
 
@@ -471,8 +471,10 @@ def redirect_data(target, anchors, local):
 
 def redirect_document(route, local, origin, e):
     target = local(route["target"])
+    label = route.get("label", "人生年表")
+    canonical = target.split("#")[0].split("?")[0]
     return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>人生年表へ移動 | 澤本優哉</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="{origin}{local('timeline/')}">
+    <title>{e(label)}へ移動 | 澤本優哉</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="{origin}{canonical}">
     <noscript><meta http-equiv="refresh" content="0;url={e(target)}"></noscript><link rel="stylesheet" href="{local('assets/style.css')}">
     <script id="timeline-redirect-data" type="application/json">{redirect_data(route['target'], route['anchors'], local)}</script><script src="{local('assets/timeline-redirect.js')}" defer></script>
-    </head><body><main class="shell page-heading"><h1>人生年表に統合しました</h1><p><a href="{e(target)}">人生年表を開く →</a></p></main></body></html>'''
+    </head><body><main class="shell page-heading"><h1>{e(label)}に統合しました</h1><p><a href="{e(target)}">{e(label)}を開く →</a></p></main></body></html>'''

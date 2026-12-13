@@ -1,5 +1,5 @@
 ---
-{"id":"newspaper-club-introduction-2013","title":"平成25年度新聞部部活動紹介","period":"2013年度（平成25年度）・高校3年生","sort":"2013","category":"映像制作・部活動紹介","summary":"新入生に新聞部の活動を紹介するために制作した動画。企画・構成・編集を担当しました。","thumbnail":"https://img.youtube.com/vi/MExn-T8rokE/hqdefault.jpg","thumbnail_alt":"新聞部紹介動画のYouTubeサムネイル","url":"https://youtu.be/MExn-T8rokE","youtube_id":"MExn-T8rokE","duration":"約1分17秒","software":"PowerDirector","role":"企画・構成・編集","article_ids":[],"timeline_ids":["newspaper-club-introduction-2013"]}
+{"id": "newspaper-club-introduction-2013", "title": "平成25年度新聞部部活動紹介", "period": "2013年度（平成25年度）・高校3年生", "sort": "2013", "category": "映像制作・部活動紹介", "summary": "新入生に新聞部の活動を紹介するために制作した動画。企画・構成・編集を担当しました。", "thumbnail": "https://img.youtube.com/vi/MExn-T8rokE/hqdefault.jpg", "thumbnail_alt": "新聞部紹介動画のYouTubeサムネイル", "url": "https://youtu.be/MExn-T8rokE", "youtube_id": "MExn-T8rokE", "duration": "約1分17秒", "software": "PowerDirector", "role": "企画・構成・編集", "article_ids": [], "timeline_ids": ["newspaper-club-introduction-2013"], "slug": "newspaper-club-introduction-2013", "legacy_work_slug": "newspaper-club-introduction-2013"}
 ---
 ## 作品概要
 

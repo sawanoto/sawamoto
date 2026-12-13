@@ -18,8 +18,8 @@
     "adult": {"startYear": 2018, "endYear": null}
   },
   "stageEvidence": [
-    {"path": "content/works/newspaper-club-introduction-2013.md", "text": "2013年度、高校3年生のときに制作した新聞部の部活動紹介動画です。"},
-    {"path": "content/works/university-coop-videos-2014.md", "text": "2014年、福島大学1年生のとき"},
+    {"path": "content/writing/legacy-newspaper-club-introduction-2013.md", "text": "2013年度、高校3年生のときに制作した新聞部の部活動紹介動画です。"},
+    {"path": "content/writing/legacy-university-coop-videos-2014.md", "text": "2014年、福島大学1年生のとき"},
     {"path": "content/timeline.json", "id": "bank-group-systems-job-2018", "text": "2018年"}
   ],
   "stageBasis": "2013年度の高校3年生、2014年の大学1年生、2018年の就職という既存記録を基準に、通常の修業年限から幅を持たせて推定。小学生以前は年表の開始年1995年からの広い範囲で扱います。作品の公開年・発売年は使用していません。",

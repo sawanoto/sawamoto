@@ -1,0 +1,165 @@
+.catalog-heading > p:not(.kicker) {
+  max-width: 660px;
+  color: var(--muted);
+}
+
+.catalog {
+  margin-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2.5rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.catalog-work {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+
+.catalog-photo a {
+  display: block;
+  background: var(--white);
+}
+
+.catalog-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+.catalog-work-body {
+  padding: 1rem 0;
+}
+
+.catalog-work-body h3 {
+  margin: .1rem 0 .4rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.catalog-work-body .meta,
+.catalog-status {
+  margin: 0;
+}
+
+.catalog-status {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.catalog-price,
+.catalog-facts {
+  margin: .75rem 0 0;
+  font-size: .9rem;
+}
+
+.catalog-price > div,
+.catalog-facts > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: .5rem;
+}
+
+.catalog-price dt,
+.catalog-facts dt {
+  color: var(--muted);
+}
+
+.catalog-price dd,
+.catalog-facts dd {
+  margin: 0;
+}
+
+.catalog-price dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-work details {
+  margin-top: .65rem;
+}
+
+.catalog-work summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: .55rem 0;
+  color: var(--accent);
+  font-size: .9rem;
+}
+
+.catalog-work summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.catalog-description {
+  margin: .5rem 0;
+  font-size: .9rem;
+  white-space: pre-line;
+}
+
+.catalog-more-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: .5rem 0 1rem;
+}
+
+.catalog-more-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.catalog .link-list {
+  margin-top: 1.5rem;
+}
+
+.catalog-archive > p {
+  margin-bottom: 1.5rem;
+  font-size: .9rem;
+}
+
+.catalog-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.catalog-services .catalog-grid {
+  align-items: stretch;
+  gap: 1rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.catalog-service {
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: 0 clamp(1rem, 3vw, 1.5rem);
+  background: var(--white);
+}
+
+.catalog-service .catalog-price {
+  margin: .65rem 0 .85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-services-contact {
+  margin: 1rem 0 0;
+}
