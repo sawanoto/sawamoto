@@ -42,7 +42,8 @@ def render_galleries(content, write, page, local, e, external, digital_galleries
     physical_cards = render_cards(physical_items, local, e, external, physical=True)
     for kind, title in KINDS.items():
         selected = [x for x in entries if x['kind'] == kind]
-        chunks = [selected[i:i+24] for i in range(0, len(selected), 24)] or [[]]
+        # Physical works are displayed together; only life photos need pagination.
+        chunks = ([selected[i:i+24] for i in range(0, len(selected), 24)] or [[]]) if kind == 'life' else [selected]
         for index, chunk in enumerate(chunks):
             cards = render_cards(chunk, local, e, external)
             path = f'gallery/{kind}/' + (f'page/{index+1}/' if index else '')
