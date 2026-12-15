@@ -22,7 +22,8 @@ class GalleryTests(unittest.TestCase):
             import html
             pages = {}
             render_galleries(content, lambda path, text: pages.update({path: text}), lambda title, desc, path, body, **kwargs: body, lambda path: '/sawamoto/' + path, html.escape, lambda label, url: f'<a href="{html.escape(url)}">{label}</a>')
-            self.assertIn('gallery/children/page/2', pages)
+            self.assertNotIn('gallery/children/page/2', pages)
+            self.assertNotIn('gallery/handwork/page/2', pages)
             self.assertEqual(pages['gallery/children'].count('class="gallery-card"'), 25)
             self.assertIn('&lt;script&gt;', pages['gallery/children'])
             self.assertIn('https://example.com/article', pages['gallery/children'])
@@ -35,6 +36,7 @@ class GalleryTests(unittest.TestCase):
             render_galleries(content, lambda path, text: pages.update({path: text}), lambda title, desc, path, body, **kwargs: body, lambda path: '/sawamoto/' + path, html.escape, lambda label, url: '')
             self.assertEqual(pages['gallery/life'].split('<section id="life-gallery"')[1].count('class="gallery-card"'), 24)
             self.assertEqual(pages['gallery/life/page/2'].split('<section id="life-gallery"')[1].count('class="gallery-card"'), 1)
+            self.assertIn('href="/sawamoto/gallery/life/page/2/"', pages['gallery/life'])
             self.assertIn('撮影日', pages['gallery/life'])
             physical, life = pages['gallery/children'].split('<section id="life-gallery"')
             self.assertNotIn('work-22345678', physical)
