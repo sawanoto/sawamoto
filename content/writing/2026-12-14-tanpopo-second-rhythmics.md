@@ -1,5 +1,5 @@
 ---
-{"slug":"tanpopo-second-rhythmics","id":"tanpopo-second-rhythmics","title":"たんぽぽ第2支援センター｜リトミック","published":"2026-12-14","draft":false,"period":"2026年12月14日訪問","category":"支援センター巡り","author":"澤本優哉","tags":["子育て","支援センター巡り","たんぽぽ第二","リトミック","絵本","クリスマス"],"summary":"絵本『こぶたぬきつねこ』をもとに、クリスマスにちなんだ遊びや制作を楽しみました。最初は「抱っこ」「やらない」と言っていた娘が、いつの間にか夢中になってそりを引いていました。","series_id":"support-center-visits","visit_date":"2026-12-14","center":"たんぽぽ第二子育て支援センター","activity":"リトミック","play_type":"運動遊び・制作遊び","work_ids":[],"article_ids":["saniku-parent-day-christmas","tanpopo-second-hall-play","tanpopo-second-parent-child-exercise","support-center-tanpopo-second"]}
+{"slug":"tanpopo-second-rhythmics","id":"tanpopo-second-rhythmics","title":"たんぽぽ第2支援センター｜リトミック","published":"2026-12-14","draft":false,"period":"2026年12月14日訪問","category":"支援センター巡り","author":"澤本優哉","tags":["子育て","支援センター巡り","たんぽぽ第二","リトミック","絵本","クリスマス"],"summary":"絵本『こぶたぬきつねこ』をもとに、クリスマスにちなんだ遊びや制作を楽しみました。最初は「抱っこ」「やらない」と言っていた娘が、いつの間にか夢中になってそりを引いていました。","series_id":"support-center-visits","visit_date":"2026-12-14","center":"たんぽぽ第二子育て支援センター","activity":"リトミック","play_type":"運動遊び・制作遊び","work_ids":[],"article_ids":["tanpopo-second-hall-play","tanpopo-second-parent-child-exercise","support-center-tanpopo-second"]}
 ---
 
 2026年12月14日、たんぽぽ第2支援センターのリトミックに参加しました。参加者は7組ほどでした。
