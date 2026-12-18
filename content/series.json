@@ -11,5 +11,12 @@
     "title": "読書記録",
     "description": "読んだ本や聴いた本について、印象に残ったことや、そこから考えたことを記録します。",
     "category": "読書エッセイ"
+  },
+  {
+    "id": "virtual-events",
+    "slug": "virtual-events",
+    "title": "仮想催事",
+    "description": "いつか開催するかもしれない催事を企画し、招待状や装飾、料理、遊び、進行を考える過程と制作物を残していく。",
+    "category": "仮想催事"
   }
 ]
