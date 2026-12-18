@@ -1,0 +1,114 @@
+.event-paper, .event-plan, .event-print {
+  --pine: #345B43;
+  --berry: #9D3639;
+  --linen: #E7DDC6;
+  --gold: #B69A61;
+  color: var(--pine);
+}
+.event-paper {
+  width: min(100%, 32rem);
+  margin: 2rem auto 0;
+  padding: 1.6em clamp(1em, 5vw, 3em);
+  text-align: center;
+  background: #fffaf0;
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--linen);
+  outline-offset: -.55em;
+  font: 1rem/1.8 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  text-wrap: pretty;
+  print-color-adjust: exact;
+}
+.event-paper::before {
+  content: "";
+  display: block;
+  height: 3.4em;
+  background: url(event-flags.svg) center / contain no-repeat;
+  margin-bottom: 1em;
+}
+.event-paper [lang=en] {
+  font-family: Georgia, serif;
+  letter-spacing: .065em;
+  color: var(--berry);
+}
+.event-paper i { font-size: 1.4em }
+.event-paper h3 {
+  margin: .3em 0;
+  font-family: inherit;
+  font-size: clamp(1.15em, 5.8vw, 1.6em);
+  line-height: 1.5;
+  color: var(--pine);
+}
+.event-paper p { margin: .6em 0 }
+.invitation .letter { text-align: left; margin-block: 1.4em }
+.invitation .date {
+  margin: 1em auto;
+  padding: .65em 0;
+  border-block: 1px solid var(--linen);
+}
+.event-paper b { color: var(--berry); font-size: 1.25em }
+.program ol {
+  width: fit-content;
+  margin: 1.5em auto;
+  text-align: left;
+  padding-left: 1.6em;
+}
+.program li { padding: .85em 0; border-bottom: 1px dotted var(--gold) }
+.program span { display: inline-block; width: 1.8em; color: var(--berry) }
+.menu h4 { margin: 1.1em 0 .3em; font-size: 1.25em }
+.menu h3, .welcome i { font-size: 2.4em }
+.gift { width: min(100%, 18em); padding: 1.5em 1em }
+.gift::before { height: 2em }
+.venue { width: 100% }
+.zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+  margin: 1em 0;
+  border: 1px solid var(--linen);
+}
+.zones div { padding: 1em .5em }
+.zones div:first-child { background: #f5efdf }
+.event-print, .event-plan summary {
+  cursor: pointer;
+  padding: .65em 1em;
+  font-size: .95rem;
+}
+.event-print {
+  display: block;
+  margin: 1rem auto 2rem;
+  border: 1px solid var(--pine);
+  background: transparent;
+}
+.event-print:hover, .event-print:focus-visible { background: var(--pine); color: white }
+.event-plan { margin-bottom: 1em; border: 1px solid var(--linen) }
+.event-plan summary { background: #fffaf0 }
+.event-plan > :is(p,h3) { padding-inline: 1em }
+.event-plan table { line-height: 1.6 }
+.event-plan th:first-child { width: 23% }
+.event-plan th:nth-last-child(2):first-child { width: 42% }
+.event-plan th:nth-child(2):not(:last-child) { width: 28% }
+
+@page invitation { size: 105mm 148mm; margin: 0 }
+@page stationery { size: A5 portrait; margin: 0 }
+@media print {
+  .shell > :not(main), body > :not(.shell), .event-print { display: none }
+  body, .shell, #main, .prose {
+    display: block;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    width: auto;
+    background: white;
+  }
+  body:has(.printing) #main > :not(.prose),
+  .prose:has(.printing) > :not(.printing) { display: none }
+  .event-paper, .event-plan tr { break-inside: avoid }
+  .event-paper { margin: 0 auto; font-size: 10pt; padding: 6mm; width: 147mm; max-width: 100% }
+  .event-paper h3 { font-size: 1.55em }
+  .invitation { width: 104mm; font-size: 8.5pt; line-height: 1.5; padding: 5mm }
+  .invitation.printing { page: invitation; min-height: 147mm; padding-top: 14mm }
+  .program.printing, .menu.printing { page: stationery; min-height: 209mm; padding-top: 12mm; font-size: 11pt }
+  .gift { width: 65mm; font-size: 9pt }
+  .event-plan { font-size: 10pt; line-height: 1.5 }
+  .event-plan table { margin-block: .5em; font-size: 10pt }
+  .event-plan td, .event-plan th { padding: .35em }
+}
