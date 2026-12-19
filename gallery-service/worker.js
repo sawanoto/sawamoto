@@ -36,10 +36,12 @@ export async function authorize(request, env) {
 }
 
 export function validate(input) {
-  if (!input || !uuid.test(input.id) || !['children','handwork','life'].includes(input.kind)) fail('作品の種類またはIDが不正です。');
+  if (!input || !uuid.test(input.id) || !['children','handwork','life','portrait'].includes(input.kind)) fail('作品の種類またはIDが不正です。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !Number.isFinite(Date.parse(input.date)) || new Date(input.date).toISOString().slice(0,10) !== input.date) fail(input.kind === 'life' ? '撮影日を確認してください。' : '制作日を確認してください。');
   const item = {id:input.id, kind:input.kind, date:input.date};
-  for (const field of fields) {
+  const portrait = input.kind === 'portrait';
+  if (portrait && input.photos?.length > 2) fail('似顔絵と元写真は各1枚までです。');
+  for (const field of portrait ? ['title','description','source','source_url'] : fields) {
     const value = input[field] ?? '';
     if (typeof value !== 'string' || value.length > (field === 'description' ? 2000 : 500)) fail('入力が長すぎるか形式が不正です。');
     item[field] = value.trim();
@@ -126,6 +128,24 @@ export class Repository {
     if (uploads.length !== paths.length || uploads.length > 12 || new Set(paths).size !== paths.length) fail('画像の枚数が不正です。');
     const allowed = new Set(oldItem?.photos || []);
     const changes = [];
+    if (!remove && item.kind === 'portrait') {
+      // The counter and the work share one non-force commit, including on concurrent submissions.
+      if (oldItem?.kind === 'portrait') {
+        item.number = oldItem.number;
+      } else {
+        const counterPath = 'content/portrait-counter.json';
+        const file = snapshot.files.find(x=>x.path===counterPath);
+        const last = file ? (await this.item(file)).last : 0;
+        if (!Number.isSafeInteger(last) || last < 0) fail('通し番号を確認してください。',502);
+        item.number = last + 1;
+        changes.push({path:counterPath,mode:'100644',type:'blob',content:JSON.stringify({last:item.number})+'\n'});
+      }
+    }
+    if (!remove && oldItem?.kind === 'portrait') {
+      for (const photo of oldItem.photos) {
+        if (!item.photos.includes(photo)) changes.push({path:photo,mode:'100644',type:'blob',sha:null});
+      }
+    }
     for (let i=0;i<uploads.length;i++) {
       const photo = paths[i], file = uploads[i];
       if (!imagePath.test(photo) || snapshot.files.some(x=>x.path===photo) || !item.photos.includes(photo) || !(file instanceof Blob) || file.size > 1500000) fail('画像形式・容量・保存先を確認してください。');

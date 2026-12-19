@@ -35,7 +35,7 @@ const root=path.resolve(__dirname,'..');
   const digitalUrls=['https://sawanoto.github.io/p5js/','https://sawanoto.github.io/MovingSketch/','https://sawanoto.github.io/LifeSketch/'];
   for(const width of [320,375,768,1280]){
    await page.setViewportSize({width,height:900});await page.goto('https://admin.test/');await page.waitForFunction(()=>!document.querySelector('#controls').disabled);
-   assert.deepEqual(await page.locator('[name=kind] option').allTextContents(),['子どもの作品','大人の作品','生活']);
+   assert.deepEqual(await page.locator('[name=kind] option').allTextContents(),['子どもの作品','大人の作品','生活','1分似顔絵']);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`admin overflow ${width}`);
    await page.goto('https://gallery.test/sawamoto/');
    for(const url of digitalUrls)assert.equal(await page.locator(`a[href="${url}"]`).count(),0);
@@ -43,7 +43,7 @@ const root=path.resolve(__dirname,'..');
    for(const kind of ['children','handwork']){
     await page.goto(`https://gallery.test/sawamoto/gallery/${kind}/`);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`gallery overflow ${width}`);
     assert.equal(await page.locator('h1').textContent(),'Gallery');
-    for(const [id,label] of [['physical-gallery','実物作品'],['digital-gallery','デジタル作品'],['life-gallery','生活']]){
+    for(const [id,label] of [['physical-gallery','実物作品'],['digital-gallery','デジタル作品'],['life-gallery','生活'],['portrait-gallery','1分似顔絵']]){
      assert.equal(await page.locator(`#${id} h2`).first().textContent(),label);
      const category=id.replace('-gallery','');
      const button=page.locator(`[data-gallery-category="${category}"]`);
@@ -81,7 +81,7 @@ const root=path.resolve(__dirname,'..');
   const noScript=await browser.newContext({javaScriptEnabled:false});
   await noScript.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!=='https://gallery.test')return route.abort();let file=path.join(root,'dist',url.pathname.replace(/^\/sawamoto\//,''));if(url.pathname.endsWith('/'))file=path.join(file,'index.html');return route.fulfill({body:fs.readFileSync(file),contentType:file.endsWith('.css')?'text/css':'text/html'});});
   const fallback=await noScript.newPage();await fallback.goto('https://gallery.test/sawamoto/gallery/handwork/');
-  assert.equal(await fallback.locator('.gallery-category:visible').count(),3);assert.equal(await fallback.locator('.gallery-filters:visible').count(),0);await noScript.close();
+  assert.equal(await fallback.locator('.gallery-category:visible').count(),4);assert.equal(await fallback.locator('.gallery-filters:visible').count(),0);await noScript.close();
   await page.goto('https://gallery.test/sawamoto/gallery/children/');await page.locator('.gallery-photo').first().click();assert(await page.locator('#photo-view').evaluate(x=>x.open));await page.keyboard.press('Escape');assert.equal(await page.locator('#photo-view').evaluate(x=>x.open),false);
   await page.setViewportSize({width:375,height:812});await page.goto('https://admin.test/');await page.waitForFunction(()=>!document.querySelector('#controls').disabled);
   // Real JPEG, with EXIF orientation 6 injected. The browser must rotate it before resizing.
@@ -112,6 +112,72 @@ const root=path.resolve(__dirname,'..');
   await page.locator('#items button').first().click();page.once('dialog',dialog=>dialog.accept());await page.locator('#delete').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('保存しました'));assert.equal(stored.length,0);
   assert.equal(await page.locator('#date-label').textContent(),'制作日');
   await fs.promises.mkdir(path.join(root,'.private'),{recursive:true});await page.screenshot({path:path.join(root,'.private/gallery-admin-mobile.png'),fullPage:true});
-  console.log('PASS: 320/375/768/1280px; enlargement; photo-only/multiple; EXIF orientation; compression; retry; edit/article link; append/delete (mock API).');
+  // Exercise the real renderer without publishing test entries.
+  const cards=require('node:child_process').execFileSync('python',['-c',`
+from gallery import portrait_card
+from html import escape
+for n in (2, 1):
+    print(portrait_card(dict(id=str(n), number=n, date='2026-01-01', photos=['/drawing.jpg','/reference.jpg'][:n]), str, escape, None))
+`],{cwd:root,encoding:'utf8'});
+  const demo=await browser.newContext({hasTouch:true});
+  await demo.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith('.jpg'))return route.fulfill({body:url.pathname==='/drawing.jpg'?oriented:original,contentType:'image/jpeg'});
+    if(url.origin!=='https://gallery.test')return route.abort();
+    const file=path.join(root,'dist',url.pathname.replace(/^\/sawamoto\//,''));
+    if(url.pathname.endsWith('/'))return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(file,'index.html'),'utf8').replace(/(<section id="portrait-gallery"[^]*?<div class="gallery-grid">)[^]*?<\/div><\/section>/,'$1'+cards+'</div></section>')});
+    return fs.existsSync(file)?route.fulfill({path:file}):route.abort();
+  });
+  const view=await demo.newPage();
+  for(const width of [375,1280]){
+    await view.setViewportSize({width,height:850});
+    await view.goto('https://gallery.test/sawamoto/gallery/portrait/');
+    const pair=view.locator('.portrait').first(),single=view.locator('.portrait').last();
+    assert(await pair.isVisible());
+    assert.equal(await single.locator('button').count(),0);
+    assert.equal(await single.locator('img').count(),1);
+    const strip=pair.locator('.gallery-photos');
+    await strip.scrollIntoViewIfNeeded();
+    const box=await strip.boundingBox();
+    assert.equal(await strip.evaluate(el=>el.scrollLeft),0);
+    if(width===375){
+      const session=await demo.newCDPSession(view);
+      const touch=(type,x)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:box.y+120}]:[]});
+      await touch('touchStart',box.x+box.width*.85);
+      for(let i=1;i<=8;i++)await touch('touchMove',box.x+box.width*(.85-i*.09));
+      await touch('touchEnd');
+    }else await pair.locator('[aria-label="次の画像"]').click();
+    await pair.locator('[aria-label="元の人物写真"][aria-pressed=true]').waitFor({timeout:5000});
+    assert.equal(await view.locator('dialog[open]').count(),0);
+    assert.equal((await strip.boundingBox()).height,box.height);
+    await pair.locator('img').last().click();
+    assert.equal(await view.locator('dialog[open] img').getAttribute('src'),'https://gallery.test/reference.jpg');
+    await view.keyboard.press('Escape');
+    await pair.locator('[aria-label="似顔絵"]').click();
+    assert.equal(await strip.evaluate(el=>el.scrollLeft),0);
+    await single.locator('img').click();
+    assert.equal(await view.locator('dialog[open] img').getAttribute('src'),'https://gallery.test/drawing.jpg');
+    await view.keyboard.press('Escape');
+  }
+  await demo.close();
+  for(const width of [375,1280]){
+    await page.setViewportSize({width,height:850});
+    await page.locator('[name=kind]').selectOption('portrait');
+    assert(await page.locator('#reference').isDisabled());
+    for(const selector of ['#drawing','#reference']){
+      if(selector==='#reference')await page.locator('#items button').first().click();
+      await page.locator(selector).setInputFiles(fixture);
+      await page.waitForFunction(()=>!document.querySelector('#controls').disabled);
+      await page.locator('#submit').click();
+      await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('保存しました'));
+      assert.equal(stored[0].kind,'portrait');
+      assert.equal(stored[0].photos.length,selector==='#drawing'?1:2);
+    }
+    await page.locator('#items button').first().click();
+    await page.locator('#clear-reference').click();
+    assert.equal(await page.locator('#preview img').count(),1);
+    page.once('dialog',dialog=>dialog.accept());await page.locator('#new-work').click();
+  }
+  console.log('PASS: 320/375/768/1280px; enlargement; photo-only/multiple; EXIF orientation; compression; retry; edit/article link; append/delete; portrait swipe, dots, zoom and optional reference (mock API).');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

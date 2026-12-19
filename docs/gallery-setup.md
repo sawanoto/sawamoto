@@ -5,6 +5,7 @@
 - 子どもの制作: https://sawanoto.github.io/sawamoto/gallery/children/
 - 手仕事・実物作品: https://sawanoto.github.io/sawamoto/gallery/handwork/
 - 生活: https://sawanoto.github.io/sawamoto/gallery/life/
+- 1分似顔絵: https://sawanoto.github.io/sawamoto/gallery/portrait/
 - 案内ページ: https://sawanoto.github.io/sawamoto/gallery-admin/
 - 実際の投稿画面: 初期設定で作られる `https://sawamoto-gallery.<あなたのWorkersサブドメイン>.workers.dev/`
 
@@ -45,8 +46,8 @@ CloudflareとGitHubのアカウントは本人が管理してください。こ�
 ## 毎回の投稿
 
 1. ホーム画面の投稿画面を開く（セッションが切れたときだけメール認証）。
-2. 「子どもの作品」「自分の作品」「生活」から選ぶ。
-3. 「写真を選ぶ」で複数枚選択、または「カメラで撮影」。
+2. 「子どもの作品」「大人の作品」「生活」「1分似顔絵」から選ぶ。
+3. 1分似顔絵は下記の専用欄を使います。それ以外は「写真を選ぶ」で複数枚選択、または「カメラで撮影」。
 4. プレビューを確認して **投稿する**。名前・説明は空のままで構いません。
 
 生活も同じ画面から編集・削除できます。生活を選ぶと「制作日」は「撮影日」と表示されます。日付はスマホの今日の日付です。過去の制作物は任意項目を開いて制作日を変更してください。複数写真は1つの作品になります。別作品として並べたいときは分けて投稿してください。画像は順番に処理し、最大12枚、長辺1920px・JPEG品質85%を目安に容量に応じて圧縮（1枚1.5MB以下）。EXIFの向きを反映してCanvasで描画し直し、EXIF/GPSなどの元メタデータを引き継ぎません。WorkerでもJPEGのAPP/COMメタデータを除去します。ファイル名はUUIDなので元の写真名を公開しません。
@@ -95,3 +96,11 @@ node tests/gallery.browser.cjs
 PRを確認してmainへマージした後、まず **Deploy GitHub Pages** の成功を確認してください。その後 [Deploy private gallery service](https://github.com/sawanoto/sawamoto/actions/workflows/gallery-service.yml) → **Run workflow** → **main** を選んで手動実行します。このWorkflowは `workflow_dispatch` のみで、マージだけではWorkerは更新されません。既存のSecrets・Variablesを使用し、通常は設定変更不要です。
 
 成功後、スマートフォンの投稿画面を再読み込みし、3種類の選択肢、生活の撮影日、写真だけの投稿、公開Galleryの生活表示、編集・削除を確認してください。公開反映は各保存後のPagesデプロイ完了を待ちます。
+
+## 1分似顔絵
+
+「1分似顔絵」を選んでから「似顔絵を選ぶ」で1枚登録します。そのまま投稿できます。元写真も公開する場合だけ、本人の許可や素材の利用条件を確認し「元の人物写真を選ぶ」で追加します。削除後もGit履歴に画像が残ります。作品情報から人物名、コメント、出典、HTTPSの出典URLを個別に追加できます。制作日の初期値は端末の今日です。同じ日でも1作品ずつ投稿できます。
+
+Workerは既存のAccess認証とGitHub連携を使います。画像は似顔絵、元写真の順で最大2枚です。初回投稿時に作品JSONの number と content/portrait-counter.json の last を同じコミットで更新します。編集時は番号を維持し、削除した番号は再利用しません。公開一覧は制作日、同日なら番号の降順で24件ずつ表示します。
+
+反映時はmainのDeploy GitHub Pages成功後、GitHub Actionsの [Deploy private gallery service](https://github.com/sawanoto/sawamoto/actions/workflows/gallery-service.yml) で Run workflow から main を選んで実行します。追加のSecretsや設定は不要です。成功後に投稿画面を再読み込みしてください。ブラウザテストはモックAPIとテスト用画像を使い、公開リポジトリに作品を投稿しません。
