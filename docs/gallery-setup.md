@@ -104,3 +104,5 @@ PRを確認してmainへマージした後、まず **Deploy GitHub Pages** の�
 Workerは既存のAccess認証とGitHub連携を使います。画像は似顔絵、元写真の順で最大2枚です。初回投稿時に作品JSONの number と content/portrait-counter.json の last を同じコミットで更新します。編集時は番号を維持し、削除した番号は再利用しません。公開一覧は制作日、同日なら番号の降順で24件ずつ表示します。
 
 反映時はmainのDeploy GitHub Pages成功後、GitHub Actionsの [Deploy private gallery service](https://github.com/sawanoto/sawamoto/actions/workflows/gallery-service.yml) で Run workflow から main を選んで実行します。追加のSecretsや設定は不要です。成功後に投稿画面を再読み込みしてください。ブラウザテストはモックAPIとテスト用画像を使い、公開リポジトリに作品を投稿しません。
+
+外部ツールからの新規投稿は[1分似顔絵の外部投稿API](gallery-external-api.md)を参照してください。専用のAccess設定を行うまで無効です。
