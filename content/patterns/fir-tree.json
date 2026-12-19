@@ -26,13 +26,15 @@
           "id": "g1-r1",
           "row": "1",
           "text": "輪の作り目に細編み4目",
-          "stitches": 4
+          "stitches": 4,
+          "short": "輪の作り目・細編み"
         },
         {
           "id": "g1-r2",
           "row": "2",
           "text": "細編み4目",
-          "stitches": 4
+          "stitches": 4,
+          "short": "細編み"
         },
         {
           "id": "g1-r3",
@@ -44,7 +46,8 @@
           "id": "g1-r4",
           "row": "4",
           "text": "細編み6目",
-          "stitches": 6
+          "stitches": 6,
+          "short": "細編み"
         },
         {
           "id": "g1-r5",
@@ -56,7 +59,8 @@
           "id": "g1-r6",
           "row": "6",
           "text": "細編み9目",
-          "stitches": 9
+          "stitches": 9,
+          "short": "細編み"
         },
         {
           "id": "g1-r7",
@@ -68,7 +72,8 @@
           "id": "g1-r8",
           "row": "8",
           "text": "細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み"
         },
         {
           "id": "g1-r9",
@@ -80,7 +85,8 @@
           "id": "g1-r10",
           "row": "10",
           "text": "細編み15目",
-          "stitches": 15
+          "stitches": 15,
+          "short": "細編み"
         },
         {
           "id": "g1-r11",
@@ -92,7 +98,8 @@
           "id": "g1-r12",
           "row": "12",
           "text": "細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "細編み"
         }
       ]
     },
@@ -103,13 +110,15 @@
           "id": "g2-r1",
           "row": "1",
           "text": "輪の作り目に細編み4目",
-          "stitches": 4
+          "stitches": 4,
+          "short": "輪の作り目・細編み"
         },
         {
           "id": "g2-r2",
           "row": "2",
           "text": "細編み4目",
-          "stitches": 4
+          "stitches": 4,
+          "short": "細編み"
         },
         {
           "id": "g2-r3",
@@ -121,7 +130,8 @@
           "id": "g2-r4",
           "row": "4",
           "text": "細編み6目",
-          "stitches": 6
+          "stitches": 6,
+          "short": "細編み"
         },
         {
           "id": "g2-r5",
@@ -133,7 +143,8 @@
           "id": "g2-r6",
           "row": "6",
           "text": "細編み9目",
-          "stitches": 9
+          "stitches": 9,
+          "short": "細編み"
         },
         {
           "id": "g2-r7",
@@ -145,7 +156,8 @@
           "id": "g2-r8",
           "row": "8",
           "text": "細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み"
         },
         {
           "id": "g2-r9",
@@ -157,7 +169,8 @@
           "id": "g2-r10",
           "row": "10",
           "text": "細編み15目",
-          "stitches": 15
+          "stitches": 15,
+          "short": "細編み"
         },
         {
           "id": "g2-r11",
@@ -169,7 +182,8 @@
           "id": "g2-r12",
           "row": "12",
           "text": "細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "細編み"
         },
         {
           "id": "g2-r13",
@@ -181,7 +195,8 @@
           "id": "g2-r14",
           "row": "14",
           "text": "細編み21目",
-          "stitches": 21
+          "stitches": 21,
+          "short": "細編み"
         },
         {
           "id": "g2-r15",
@@ -193,7 +208,8 @@
           "id": "g2-r16",
           "row": "16",
           "text": "細編み24目",
-          "stitches": 24
+          "stitches": 24,
+          "short": "細編み"
         },
         {
           "id": "g2-r17",
@@ -205,7 +221,8 @@
           "id": "g2-r18",
           "row": "18",
           "text": "細編み27目",
-          "stitches": 27
+          "stitches": 27,
+          "short": "細編み"
         },
         {
           "id": "g2-r19",
@@ -217,7 +234,8 @@
           "id": "g2-r20",
           "row": "20",
           "text": "細編み30目",
-          "stitches": 30
+          "stitches": 30,
+          "short": "細編み"
         }
       ]
     },
@@ -228,13 +246,15 @@
           "id": "g3-r1",
           "row": "1",
           "text": "輪の作り目に細編み4目",
-          "stitches": 4
+          "stitches": 4,
+          "short": "輪の作り目・細編み"
         },
         {
           "id": "g3-r2",
           "row": "2",
           "text": "細編み4目",
-          "stitches": 4
+          "stitches": 4,
+          "short": "細編み"
         },
         {
           "id": "g3-r3",
@@ -246,7 +266,8 @@
           "id": "g3-r4",
           "row": "4",
           "text": "細編み6目",
-          "stitches": 6
+          "stitches": 6,
+          "short": "細編み"
         },
         {
           "id": "g3-r5",
@@ -258,7 +279,8 @@
           "id": "g3-r6",
           "row": "6",
           "text": "細編み9目",
-          "stitches": 9
+          "stitches": 9,
+          "short": "細編み"
         },
         {
           "id": "g3-r7",
@@ -270,7 +292,8 @@
           "id": "g3-r8",
           "row": "8",
           "text": "細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み"
         },
         {
           "id": "g3-r9",
@@ -282,7 +305,8 @@
           "id": "g3-r10",
           "row": "10",
           "text": "細編み15目",
-          "stitches": 15
+          "stitches": 15,
+          "short": "細編み"
         },
         {
           "id": "g3-r11",
@@ -294,7 +318,8 @@
           "id": "g3-r12",
           "row": "12",
           "text": "細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "細編み"
         },
         {
           "id": "g3-r13",
@@ -306,7 +331,8 @@
           "id": "g3-r14",
           "row": "14",
           "text": "細編み21目",
-          "stitches": 21
+          "stitches": 21,
+          "short": "細編み"
         },
         {
           "id": "g3-r15",
@@ -318,7 +344,8 @@
           "id": "g3-r16",
           "row": "16",
           "text": "細編み24目",
-          "stitches": 24
+          "stitches": 24,
+          "short": "細編み"
         },
         {
           "id": "g3-r17",
@@ -330,7 +357,8 @@
           "id": "g3-r18",
           "row": "18",
           "text": "細編み27目",
-          "stitches": 27
+          "stitches": 27,
+          "short": "細編み"
         },
         {
           "id": "g3-r19",
@@ -342,7 +370,8 @@
           "id": "g3-r20",
           "row": "20",
           "text": "細編み30目",
-          "stitches": 30
+          "stitches": 30,
+          "short": "細編み"
         },
         {
           "id": "g3-r21",
@@ -354,7 +383,8 @@
           "id": "g3-r22",
           "row": "22",
           "text": "細編み33目",
-          "stitches": 33
+          "stitches": 33,
+          "short": "細編み"
         },
         {
           "id": "g3-r23",
@@ -366,7 +396,8 @@
           "id": "g3-r24",
           "row": "24",
           "text": "細編み36目",
-          "stitches": 36
+          "stitches": 36,
+          "short": "細編み"
         },
         {
           "id": "g3-r25",
@@ -378,7 +409,8 @@
           "id": "g3-r26",
           "row": "26",
           "text": "細編み39目",
-          "stitches": 39
+          "stitches": 39,
+          "short": "細編み"
         },
         {
           "id": "g3-r27",
@@ -390,7 +422,8 @@
           "id": "g3-r28",
           "row": "28",
           "text": "細編み42目",
-          "stitches": 42
+          "stitches": 42,
+          "short": "細編み"
         }
       ]
     },
@@ -401,7 +434,8 @@
           "id": "g4-r1",
           "row": "1",
           "text": "輪の作り目に細編み6目",
-          "stitches": 6
+          "stitches": 6,
+          "short": "輪の作り目・細編み"
         },
         {
           "id": "g4-r2",
@@ -419,25 +453,29 @@
           "id": "g4-r4",
           "row": "4",
           "text": "向こう半目を拾って細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "向こう半目に細編み"
         },
         {
           "id": "g4-r5",
           "row": "5",
           "text": "細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "細編み"
         },
         {
           "id": "g4-r6",
           "row": "6",
           "text": "細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "細編み"
         },
         {
           "id": "g4-r7",
           "row": "7",
           "text": "細編み18目",
-          "stitches": 18
+          "stitches": 18,
+          "short": "細編み"
         }
       ]
     }
@@ -454,5 +492,6 @@
       "change": "段別の工程表を追加",
       "reason": "中と大の13段目以降は、記録の「2段ごとに3目増やす」を段別に展開しました。"
     }
-  ]
+  ],
+  "shortFinish": "底を閉じずに大・中・小の順に上から重ね、幹を大の下部中央に縫い付ける。"
 }

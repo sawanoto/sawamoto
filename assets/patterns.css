@@ -2,8 +2,21 @@
 .patterns h1 {font-size: clamp(1.5rem, 5vw, 2.4rem); margin: .25em 0}
 .patterns h2 {font-size: 1.22rem; margin: 1.4em 0 .4em}
 .patterns img {width: 100%; height: 10rem; object-fit: contain; background: var(--paper)}
-.patterns .intro {display: flow-root; margin-top: 1rem}
-.patterns .intro img {float: right; width: 28%; max-width: 9rem; height: auto; margin-left: .8rem}
+.pattern-detail {margin: .5rem auto; line-height: 1.45}
+.pattern-detail .back {margin: 0}
+.pattern-detail tbody th {font-size: .86rem}
+.pattern-detail .intro {display: flow-root; margin: .35rem 0; font-size: .92rem}
+.pattern-detail h1 {font-size: 1.35rem; margin: 0 0 .2rem}
+.pattern-detail h1 small {display: inline-block; margin-left: .5rem; color: var(--accent); font-size: .8rem}
+.pattern-detail .photo {float: right; width: min(26%, 6rem); margin-left: .45rem; text-align: center; text-decoration: none}
+.pattern-detail .photo img {display: block; height: auto; aspect-ratio: 1}
+.pattern-detail .photo small {display: block; font-size: .75rem}
+.pattern-detail .total {text-align: right; margin: .4rem 0}
+.pattern-detail .finish {margin: .6rem 0}
+.pattern-detail caption small {display: block; font-weight: normal; font-size: .9rem}
+.pattern-detail tbody td:first-child {padding: 0}
+.pattern-detail tbody td:nth-child(3) {font-size: .95rem}
+.pattern-detail output {font-size: .9rem}
 .patterns .filters:not([hidden]), .patterns .catalog {
   display: grid; gap: .8rem; margin: 1.5rem 0; align-items: end;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr))
@@ -18,16 +31,22 @@
 .patterns .filters input, .patterns select {display: block; width: 100%}
 .patterns button {background: var(--accent); color: white; cursor: pointer}
 .patterns table {width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--white)}
-.patterns caption {text-align: left; font-weight: bold; padding: .6rem 0}
-.patterns th, .patterns td {text-align: center; padding: .25rem; border-bottom: 1px solid var(--line)}
-.patterns thead, .patterns tfoot {background: var(--accent); color: white}
-.patterns thead th:first-child {width: 3.4rem}
-.patterns thead th:nth-child(2) {width: 2.8rem}
-.patterns thead th:last-child {width: 4rem}
+.patterns caption {text-align: left; font-weight: bold; padding: .35rem 0}
+.patterns th, .patterns td {text-align: center; padding: .2rem; border-bottom: 1px solid var(--line)}
+.patterns thead {background: var(--accent); color: white}
+.patterns thead th:first-child {width: 46px}
+.patterns thead th:nth-child(2) {width: 3.2rem}
+.patterns thead th:last-child {width: 2.8rem}
 .patterns td:nth-child(3) {text-align: left}
-.patterns td label {display: grid; place-items: center; min-height: 46px; cursor: pointer}
+.patterns td label {display: grid; place-items: center; min-height: 44px; cursor: pointer}
 .patterns td input {width: 1.6rem; height: 1.6rem; accent-color: var(--accent)}
 .patterns tr:has(:checked) {background: #e0ebdf; color: var(--accent)}
 .patterns tr:has(:checked) td:nth-child(3) {text-decoration: line-through}
 .patterns .progress:not([hidden]) {display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums}
 .patterns .progress button {flex: none}
+@media (max-width: 640px) {
+  .shell:has(.pattern-detail) .header {padding-block: .6rem; gap: .5rem}
+  .shell:has(.pattern-detail) .header nav {gap: .25rem .85rem}
+  .pattern-detail .progress {font-size: .9rem}
+  .pattern-detail output {line-height: 1.25}
+}

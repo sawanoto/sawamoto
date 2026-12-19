@@ -28,7 +28,8 @@
           "id": "g1-r1",
           "row": "1",
           "text": "茶色で輪の作り目に細編み6目",
-          "stitches": 6
+          "stitches": 6,
+          "short": "茶色・輪の作り目・細編み"
         },
         {
           "id": "g1-r2",
@@ -64,19 +65,22 @@
           "id": "g1-r7",
           "row": "7",
           "text": "細編み36目",
-          "stitches": 36
+          "stitches": 36,
+          "short": "細編み"
         },
         {
           "id": "g1-r8",
           "row": "8",
           "text": "細編み36目",
-          "stitches": 36
+          "stitches": 36,
+          "short": "細編み"
         },
         {
           "id": "g1-r9",
           "row": "9",
           "text": "ベージュに替え、向こう半目だけを拾って（細編み4・減らし目）×6",
-          "stitches": 30
+          "stitches": 30,
+          "short": "ベージュ・向こう半目に（細編み4・減らし目）×6"
         },
         {
           "id": "g1-r10",
@@ -94,37 +98,43 @@
           "id": "g1-r12",
           "row": "12",
           "text": "（細編み1・減らし目）×6。傘に綿を詰める",
-          "stitches": 12
+          "stitches": 12,
+          "short": "（細編み1・減らし目）×6。傘に綿を入れる"
         },
         {
           "id": "g1-r13",
           "row": "13",
           "text": "灰色に替え、細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "灰色・細編み"
         },
         {
           "id": "g1-r14",
           "row": "14",
           "text": "細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み"
         },
         {
           "id": "g1-r15",
           "row": "15",
           "text": "細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み"
         },
         {
           "id": "g1-r16",
           "row": "16",
           "text": "細編み12目",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み"
         },
         {
           "id": "g1-r17",
           "row": "17",
           "text": "細編み12目。軸に綿を詰める",
-          "stitches": 12
+          "stitches": 12,
+          "short": "細編み。軸に綿を入れる"
         },
         {
           "id": "g1-r18",
@@ -148,5 +158,6 @@
       "reason": "投稿名は「きのこ」。初回の記録から復元し、傘裏と軸の色替えを9段目と13段目に仮置きしました。"
     }
   ],
-  "photoLabel": "初回作品"
+  "photoLabel": "初回作品",
+  "shortFinish": "残りの目の前半目に糸を通して絞る。"
 }
