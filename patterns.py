@@ -9,8 +9,6 @@ from html import escape
 from gallery import load_entries
 
 STATUSES = ('制作予定', '未検証', '制作中', '制作確認済み', '要改善', '編み図未登録')
-FILTERS = dict(method='編み方', category='分類', season='季節・行事', techniques='技法',
-               status='制作状態', duration='制作時間', total='総目数')
 
 
 def positive(value):
@@ -44,7 +42,7 @@ def validate(p, ids, slugs, photos):
             raise ValueError(flag)
     if 'minutes' in p:
         positive(p['minutes'])
-    for key in ('planned', 'created', 'updated'):
+    for key in ('planned', 'completed', 'created', 'updated'):
         if p.get(key):
             date.fromisoformat(p[key])
     for key in ('tags', 'techniques', 'galleryIds'):
@@ -144,14 +142,13 @@ def worksheet(p, steps):
     return html + '</section>'
 
 
-def filters(records):
-    html = '<div class="filters" hidden><label>検索<input type="search" placeholder="作品名・タグなど"></label>'
-    for key, label in FILTERS.items():
-        options = sorted({v for r in records for v in r[key]})
-        if options:
-            html += f'<label>{label}<select name="{key}"><option value="">すべて</option>'
-            html += ''.join(f'<option>{escape(v)}</option>' for v in options) + '</select></label>'
-    return html + '<button type="button">条件をクリア</button><output role="status"></output></div>'
+def catalog_order(pattern, photos):
+    # A finished work can have an untested revision of its instructions.
+    dates = [photos[gid]['date'] for gid in pattern.get('galleryIds', []) if gid in photos]
+    completed = pattern.get('completed') or min(dates, default=None)
+    made = bool(completed) or pattern['status'] in ('制作確認済み', '要改善', '編み図未登録')
+    day = completed if made else pattern.get('planned')
+    return not made, not day, day or '', pattern['slug']
 
 
 def materials(p):
@@ -170,10 +167,7 @@ def gallery_links(p, photos, backlinks, local, origin, url, title):
         if not image:
             href = local('gallery/handwork/') + '#work-' + gid
             src = local(item['photos'][0])
-            label = escape(p.get('photoLabel', '完成写真'))
-            image = f'<img src="{src}" loading="lazy" alt="{title}の{label}">'
-            if p.get('photoLabel'):
-                image += f'<small>写真は{label}です。</small>'
+            image = f'<img src="{src}" loading="lazy" alt="{title}の作品写真">'
             entity = {'@type': 'CreativeWork', '@id': origin + url + '#pattern',
                       'name': p['title'], 'image': origin + src}
     return image, href, entity
@@ -182,7 +176,7 @@ def gallery_links(p, photos, backlinks, local, origin, url, title):
 def render_patterns(content, write, page, local, origin):
     photos = {i['id']: i for i in load_entries(content) if i['kind'] == 'handwork'}
     ids, slugs = set(), {'plans'}
-    records, cards, plans = [], [], []
+    cards, plans = [], []
     backlinks = {}
     root = local('patterns/')
     back = f'<a class="back" href="{root}">← 編み図一覧</a>'
@@ -204,19 +198,11 @@ def render_patterns(content, write, page, local, origin):
         if status == '制作予定':
             continue
         steps = [s for g in p.get('groups', []) for s in g['steps']]
-        duration = (('約' if p.get('approximate') else '') + str(p['minutes']) + '分') if p.get('minutes') else ''
-        record = {k: [p[k]] if p.get(k) else [] for k in ('method', 'category', 'season', 'status')}
-        record.update(techniques=p.get('techniques', []), duration=[duration] if duration else [],
-                      total=[summary(steps)] if complete_total(steps) else [])
-        records.append(record)
-        meta = ' · '.join(escape(v) for values in record.values() for v in values)
-        tags = ' '.join('#' + escape(t) for t in p.get('tags', []))
         image, href, entity = gallery_links(p, photos, backlinks, local, origin, url, title)
-        data = escape(json.dumps(record, ensure_ascii=False))
-        card = f"""<article data-filter="{data}"><a href="{url}">{image}<h2>{title}</h2></a>
-        <div>{meta}</div><small>{tags}</small></article>"""
-        cards.append((not bool(steps), card))
         badge = '<small>未検証</small>' if status == '未検証' else ''
+        thumbnail = image or '<span class="placeholder" aria-hidden="true"></span>'
+        card = (f'<article><a href="{url}">{thumbnail}<h2>{title}</h2>{badge}</a></article>')
+        cards.append((catalog_order(p, photos), card))
         photo = f'<a class="photo" href="{href}">{image}</a>' if image else ''
         body = (f'<div class="patterns pattern-detail">{back}<div class="intro">{photo}'
                 f'<h1>{title}{badge}</h1>{materials(p)}</div>')
@@ -227,13 +213,17 @@ def render_patterns(content, write, page, local, origin):
         finish = p.get('shortFinish') or p.get('finish')
         if finish:
             body += f'<p class="finish"><strong>仕上げ</strong>　{escape(finish)}</p>'
-        desc = p['title'] + 'の編み図。' + meta + (f'。全{len(steps)}工程をチェックできます。' if steps else '')
+        desc = p['title'] + 'の編み図。' + (f'全{len(steps)}工程をチェックできます。' if steps else '')
         write(path.rstrip('/'), page(p['title'] + 'の編み図', desc, path, body + '</div>',
                                      indexable=bool(steps), entity=entity))
-    listing = ''.join(card for _, card in sorted(cards, key=lambda pair: pair[0]))
-    body = f"""<div class="patterns"><p class="kicker">Patterns</p><h1>編み図</h1><p>AIと共同で設計した編み図を含みます。</p>
-    <a href="{root}plans/">制作予定を見る →</a>{filters(records)}<div class="catalog">{listing}</div></div>"""
-    write('patterns', page('編み図一覧', '澤本の編み図と制作記録。技法や目数で探し、段ごとの進み具合を記録できます。', 'patterns/', body))
+    listing = ''.join(card for _, card in sorted(cards))
+    body = f"""<div class="patterns pattern-index">
+    <div class="index-heading"><h1>編み図</h1><a href="{root}plans/">制作予定 →</a></div>
+    <div class="pattern-search" hidden>
+    <input type="search" aria-label="作品名で検索" placeholder="作品名で検索">
+    <output role="status"></output></div>
+    <div class="catalog">{listing}</div></div>"""
+    write('patterns', page('編み図一覧', '澤本の作品名や写真から編み図を探し、段ごとの進み具合を記録できます。', 'patterns/', body))
     items = ''.join(item for _, item in sorted(plans))
     body = back + '<h1>制作予定</h1><p>日付は目安です。作品名から工程表を開けます。</p>' + (f'<ul>{items}</ul>' if items else '<p>現在、登録されている予定はありません。</p>')
     write('patterns/plans', page('制作予定', '編み物の制作予定を日付順に掲載します。', 'patterns/plans/', body, indexable=False))

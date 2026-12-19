@@ -10,25 +10,38 @@
 .pattern-detail h1 small {display: inline-block; margin-left: .5rem; color: var(--accent); font-size: .8rem}
 .pattern-detail .photo {float: right; width: min(26%, 6rem); margin-left: .45rem; text-align: center; text-decoration: none}
 .pattern-detail .photo img {display: block; height: auto; aspect-ratio: 1}
-.pattern-detail .photo small {display: block; font-size: .75rem}
 .pattern-detail .total {text-align: right; margin: .4rem 0}
 .pattern-detail .finish {margin: .6rem 0}
 .pattern-detail caption small {display: block; font-weight: normal; font-size: .9rem}
 .pattern-detail tbody td:first-child {padding: 0}
 .pattern-detail tbody td:nth-child(3) {font-size: .95rem}
 .pattern-detail output {font-size: .9rem}
-.patterns .filters:not([hidden]), .patterns .catalog {
-  display: grid; gap: .8rem; margin: 1.5rem 0; align-items: end;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr))
-}
-.patterns .catalog {grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: stretch}
-.patterns article {padding: 1rem; border: 1px solid var(--line); background: var(--white)}
-.patterns article h2 {margin-top: .5rem}
-.patterns button, .patterns .filters input, .patterns select {
+.pattern-index {margin: .5rem auto; line-height: 1.45}
+.index-heading {display: flex; align-items: center; justify-content: space-between}
+.index-heading a {padding-block: .65rem; font-size: .9rem}
+.pattern-search input, .patterns button {
   font: inherit; color: inherit; padding: .3rem; min-height: 44px;
   border: 1px solid var(--muted); border-radius: .35rem; background: var(--white)
 }
-.patterns .filters input, .patterns select {display: block; width: 100%}
+.pattern-search input {width: 100%; padding-inline: .75rem; font-size: 1rem}
+.pattern-index .catalog {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem .75rem; margin-top: .85rem
+}
+@media (min-width: 641px) {
+  .pattern-index .catalog {grid-template-columns: repeat(3, minmax(0, 1fr))}
+}
+@media (min-width: 860px) {
+  .pattern-index .catalog {grid-template-columns: repeat(4, minmax(0, 1fr))}
+}
+.pattern-index article a {display: block; text-decoration: none}
+.pattern-index article a:hover h2 {text-decoration: underline}
+.pattern-index article img, .pattern-index .placeholder {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; background: #eeeae3; border-radius: .35rem
+}
+.pattern-index article img {background: var(--white)}
+.pattern-index article h2 {font-size: 1rem; margin: .4rem 0 0}
+.pattern-index article small {color: var(--muted)}
 .patterns button {background: var(--accent); color: white; cursor: pointer}
 .patterns table {width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--white)}
 .patterns caption {text-align: left; font-weight: bold; padding: .35rem 0}
@@ -45,8 +58,8 @@
 .patterns .progress:not([hidden]) {display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums}
 .patterns .progress button {flex: none}
 @media (max-width: 640px) {
-  .shell:has(.pattern-detail) .header {padding-block: .6rem; gap: .5rem}
-  .shell:has(.pattern-detail) .header nav {gap: .25rem .85rem}
+  .shell:has(.pattern-detail, .pattern-index) .header {padding-block: .6rem; gap: .5rem}
+  .shell:has(.pattern-detail, .pattern-index) .header nav {gap: .25rem .85rem}
   .pattern-detail .progress {font-size: .9rem}
   .pattern-detail output {line-height: 1.25}
 }

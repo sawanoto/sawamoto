@@ -1,28 +1,23 @@
-const filters = document.querySelector('.patterns .filters');
-if (filters) {
-  const search = filters.querySelector('input');
-  const selects = [...filters.querySelectorAll('select')];
-  const cards = [...document.querySelectorAll('.catalog article')].map(card => ({
-    card, data: JSON.parse(card.dataset.filter), text: card.textContent.normalize('NFKC').toLowerCase()
+const searchBox = document.querySelector('.pattern-search');
+if (searchBox) {
+  const input = searchBox.querySelector('input');
+  const normalize = value => value.normalize('NFKC').trim().toLowerCase();
+  const cards = [...document.querySelectorAll('.pattern-index article')].map(card => ({
+    card, title: normalize(card.querySelector('h2').textContent)
   }));
-  function filter() {
-    const words = search.value.normalize('NFKC').toLowerCase().trim().split(/\s+/);
+  function searchTitles() {
+    const query = normalize(input.value);
     let shown = 0;
-    for (const {card, data, text} of cards) {
-      card.hidden = !words.every(word => text.includes(word)) ||
-        selects.some(s => s.value && !data[s.name].includes(s.value));
+    for (const {card, title} of cards) {
+      card.hidden = !title.includes(query);
       if (!card.hidden) shown++;
     }
-    filters.querySelector('output').textContent = shown ? shown + '件' : '該当する作品はありません';
+    searchBox.querySelector('output').textContent = shown ? '' : '該当する作品はありません';
   }
-  filters.addEventListener('input', filter);
-  filters.querySelector('button').onclick = () => {
-    search.value = '';
-    selects.forEach(s => s.selectedIndex = 0);
-    filter();
-  };
-  filters.hidden = false;
-  filter();
+  input.addEventListener('input', searchTitles);
+  window.addEventListener('pageshow', searchTitles);
+  searchBox.hidden = false;
+  searchTitles();
 }
 
 const sheet = document.querySelector('.patterns #steps');

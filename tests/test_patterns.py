@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from patterns import progress_digest, render_patterns, row_labels, summary, validate
+from patterns import catalog_order, progress_digest, render_patterns, row_labels, summary, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +42,20 @@ class PatternTests(unittest.TestCase):
             self.setUp()
             step = self.sample['groups'][0]['steps'][0]
 
+    def test_catalog_uses_production_then_planned_dates(self):
+        photos = {'a': {'date': '2026-12-17'}, 'b': {'date': '2026-12-13'}}
+        items = [
+            dict(slug='future', status='未検証', planned='2026-12-25'),
+            dict(slug='unknown', status='制作確認済み', created='2025-01-01'),
+            dict(slug='next', status='未検証', planned='2026-12-01'),
+            dict(slug='done', status='要改善', galleryIds=['a']),
+            dict(slug='revised', status='未検証', galleryIds=['a', 'b'], updated='2027-01-01'),
+            dict(slug='dated', status='制作確認済み', completed='2026-12-15'),
+        ]
+        items.sort(key=lambda p: catalog_order(p, photos))
+        self.assertEqual([p['slug'] for p in items],
+                         ['revised', 'dated', 'done', 'unknown', 'next', 'future'])
+
     def test_schedule_and_unverified(self):
         with TemporaryDirectory() as folder:
             content = Path(folder)
@@ -57,7 +71,7 @@ class PatternTests(unittest.TestCase):
             body = pages['patterns/sample-sleeves']
             self.assertIn('<small>未検証</small>', body)
             self.assertNotIn('AIと共同', body)
-            self.assertEqual(pages['patterns'].count('AIと共同'), 1)
+            self.assertNotIn('AIと共同', pages['patterns'])
             self.assertNotIn('総目数', body)
             self.assertNotIn('<img', body)
             self.assertEqual(body.count('<table>'), 3)
