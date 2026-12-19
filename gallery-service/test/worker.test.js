@@ -85,20 +85,38 @@ test('authenticated items read follows GitHub ref, commit and tree; failures hav
  const token=await new SignJWT({email:env.OWNER_EMAIL}).setProtectedHeader({alg:'RS256',kid:'list-key'}).setIssuer('https://test-gallery-list.cloudflareaccess.com').setAudience(env.ACCESS_AUD).setSubject('owner-id').setExpirationTime('1h').sign(privateKey);
  const request=new Request('https://admin.test/api/items',{headers:{'Cf-Access-Jwt-Assertion':token}});
  const originalFetch=globalThis.fetch,originalError=console.error;
- const calls=[],logs=[];
+ const calls=[],logs=[],tree=[];
  console.error=(message)=>logs.push(message);
  globalThis.fetch=async(url,options)=>{
   if (String(url).endsWith('/cdn-cgi/access/certs')) return Response.json({keys:[jwk]});
   calls.push({url:String(url),authorization:options.headers.Authorization});
   if (String(url).endsWith('/git/ref/heads/main')) return Response.json({object:{sha:'head'}});
   if (String(url).endsWith('/git/commits/head')) return Response.json({tree:{sha:'tree'}});
-  if (String(url).endsWith('/git/trees/tree?recursive=1')) return Response.json({tree:[]});
+  if (String(url).endsWith('/git/trees/tree?recursive=1')) return Response.json({tree});
   throw Error('unexpected request');
  };
  try {
   let response=await worker.fetch(request,env);
   assert.equal(response.status,200);assert.deepEqual(await response.json(),[]);
   assert.equal(calls.length,3);assert(calls.every(x=>x.authorization==='Bearer private-token'));
+  for(let i=0;i<49;i++) tree.push({path:'content/galleries/'+crypto.randomUUID()+'.json',sha:String(i)});
+  const github=globalThis.fetch;
+  let reads=0;
+  globalThis.fetch=async(url,options)=>{
+    reads++;
+    if(String(url).includes('/git/blobs/')) return Response.json({content:btoa('{}')});
+    return github(url,options);
+  };
+  const page=query=>worker.fetch(new Request(request.url+query,{headers:request.headers}),env);
+  const first=await (await page('?offset=0')).json();
+  assert.equal(first.next,40);
+  assert.equal(reads,43);
+  reads=0;
+  const last=await (await page('?offset='+first.next+'&head='+first.head)).json();
+  assert.equal(last.next,null);
+  assert.equal(reads,12);
+  assert.deepEqual([...first.items,...last.items].map(x=>x.version),tree.map(x=>x.sha));
+  assert.equal((await page('?offset=40&head=old')).status,409);
   globalThis.fetch=async(url)=>String(url).includes('/git/ref/') ? Promise.reject(Error('private-token owner@example.com')) : Response.json({keys:[jwk]});
   response=await worker.fetch(request,env);
   assert.equal(response.status,502);

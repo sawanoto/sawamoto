@@ -157,8 +157,19 @@ export default {
       if (url.pathname === '/api/items' && request.method === 'GET') {
         const snapshot=await repo.snapshot();
         const files=snapshot.files.filter(x=>/^content\/galleries\/[0-9a-f-]{36}\.json$/.test(x.path));
-        const items=[]; for (const file of files) items.push({...await repo.item(file),version:file.sha});
-        response=json(items.sort((a,b)=>b.date.localeCompare(a.date)));
+        // Leave room for Access and tree lookups under the 50-subrequest limit.
+        const offset=Number(url.searchParams.get('offset'));
+        if (!Number.isSafeInteger(offset) || offset<0) fail('一覧の開始位置が不正です。');
+        if (url.searchParams.has('head') && url.searchParams.get('head')!==snapshot.head)
+          fail('一覧が更新されました。一覧を読み直してください。',409);
+        const page=files.slice(offset,offset+40);
+        const items=[];
+        for (const file of page) items.push({...await repo.item(file),version:file.sha});
+        const next=offset+page.length;
+        if (!url.searchParams.has('offset') && next<files.length) fail('画面を再読み込みしてください。',409);
+        response=json(url.searchParams.has('offset')
+          ? {items,next:next<files.length ? next : null,head:snapshot.head}
+          : items.sort((a,b)=>b.date.localeCompare(a.date)));
       } else if (url.pathname === '/api/items' && request.method === 'POST') {
         if (Number(request.headers.get('Content-Length') || 0) > 20000000) fail('写真の容量が大きすぎます。');
         const data=await request.arrayBuffer();
