@@ -158,7 +158,7 @@ def materials(p):
 
 def gallery_links(p, photos, backlinks, local, origin, url, title):
     image = href = ''
-    entity = None
+    image_url = None
     for gid in p.get('galleryIds', []):
         if gid not in photos:
             continue
@@ -168,24 +168,64 @@ def gallery_links(p, photos, backlinks, local, origin, url, title):
             href = local('gallery/handwork/') + '#work-' + gid
             src = local(item['photos'][0])
             image = f'<img src="{src}" loading="lazy" alt="{title}の作品写真">'
-            entity = {'@type': 'CreativeWork', '@id': origin + url + '#pattern',
-                      'name': p['title'], 'image': origin + src}
-    return image, href, entity
+            image_url = origin + src
+    return image, href, image_url
 
 
-def render_patterns(content, write, page, local, origin):
+def pattern_schema(p, url, image, description):
+    entity = {'@type': 'HowTo', '@id': url + '#pattern', 'url': url,
+              'mainEntityOfPage': {'@id': url}, 'name': p['title'], 'description': description, 'inLanguage': 'ja', 'step': []}
+    if image:
+        entity['image'] = image
+    if p.get('method'):
+        entity['genre'] = p['method']
+    if p.get('season'):
+        entity['keywords'] = p['season']
+    yarn = '・'.join(p[k] for k in ('yarn', 'thickness', 'material', 'color') if p.get(k))
+    if yarn:
+        entity['supply'] = [{'@type': 'HowToSupply', 'name': yarn}]
+    if p.get('needles'):
+        entity['tool'] = [{'@type': 'HowToTool', 'name': p['needles']}]
+    for group in p['groups']:
+        section = {'@type': 'HowToSection', 'name': group.get('shortName', group['name']),
+                   'itemListElement': []}
+        if group.get('tip'):
+            section['description'] = group['tip']
+        for step, row in zip(group['steps'], row_labels(group['steps'])):
+            label = row + '段目' if row.isdigit() else row
+            text = step.get('short', step['text'])
+            n = count(step)
+            if step.get('rows', 1) > 1:
+                text += f'（{step["rows"]}段' + (f' × {step["stitches"]}目' if n else '') + '）'
+            if n is not None:
+                text += f'（{n}目）'
+            section['itemListElement'].append({'@type': 'HowToStep', 'name': label, 'text': text})
+        entity['step'].append(section)
+    finish = p.get('shortFinish') or p.get('finish')
+    if finish:
+        entity['step'].append({'@type': 'HowToStep', 'name': '仕上げ', 'text': finish})
+    return entity
+
+
+def load_patterns(content):
+    return [json.loads(file.read_text(encoding='utf-8'))
+            for file in sorted((content / 'patterns').glob('*.json'))]
+
+
+def render_patterns(content, write, page, local, origin, *, patterns=None, event_links=None):
     photos = {i['id']: i for i in load_entries(content) if i['kind'] == 'handwork'}
     ids, slugs = set(), {'plans'}
     cards, plans = [], []
     backlinks = {}
     root = local('patterns/')
     back = f'<a class="back" href="{root}">← 編み図一覧</a>'
-    for file in sorted((content / 'patterns').glob('*.json')):
-        p = json.loads(file.read_text(encoding='utf-8'))
+    if patterns is None:
+        patterns = load_patterns(content)
+    for p in patterns:
         try:
             validate(p, ids, slugs, photos)
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(f'{file}: {exc}') from exc
+            raise ValueError(f'patterns/{p.get("slug", "?")}: {exc}') from exc
         path = f'patterns/{p["slug"]}/'
         url = local(path)
         title = escape(p['title'])
@@ -198,11 +238,12 @@ def render_patterns(content, write, page, local, origin):
         if status == '制作予定':
             continue
         steps = [s for g in p.get('groups', []) for s in g['steps']]
-        image, href, entity = gallery_links(p, photos, backlinks, local, origin, url, title)
+        image, href, image_url = gallery_links(p, photos, backlinks, local, origin, url, title)
         badge = '<small>未検証</small>' if status == '未検証' else ''
         thumbnail = image or '<span class="placeholder" aria-hidden="true"></span>'
         card = (f'<article><a href="{url}">{thumbnail}<h2>{title}</h2>{badge}</a></article>')
         cards.append((catalog_order(p, photos), card))
+        image = image.replace('loading="lazy"', 'fetchpriority="high"')
         photo = f'<a class="photo" href="{href}">{image}</a>' if image else ''
         body = (f'<div class="patterns pattern-detail">{back}<div class="intro">{photo}'
                 f'<h1>{title}{badge}</h1>{materials(p)}</div>')
@@ -213,10 +254,20 @@ def render_patterns(content, write, page, local, origin):
         finish = p.get('shortFinish') or p.get('finish')
         if finish:
             body += f'<p class="finish"><strong>仕上げ</strong>　{escape(finish)}</p>'
-        desc = p['title'] + 'の編み図。' + (f'全{len(steps)}工程をチェックできます。' if steps else '')
-        write(path.rstrip('/'), page(p['title'] + 'の編み図', desc, path, body + '</div>',
+        body += (event_links or {}).get(path, '')
+        method = p.get('method', '')
+        name = p['title'] + 'の編み図' + (f'（{method}）' if method else '')
+        season = p.get('season', '')
+        desc = (season + 'の' if season and season not in p['title'] else '') + name + '。'
+        if status == '未検証':
+            desc += '未検証の手順です。'
+        if steps:
+            desc += f'全{len(steps)}工程の編み方と目数を確認しながら、進捗を記録できます。'
+        entity = pattern_schema(p, origin + url, image_url, desc) if steps else None
+        write(path.rstrip('/'), page(name, desc, path, body + '</div>',
                                      indexable=bool(steps), entity=entity))
     listing = ''.join(card for _, card in sorted(cards))
+    listing = listing.replace('loading="lazy"', 'fetchpriority="high"', 1)
     body = f"""<div class="patterns pattern-index">
     <div class="index-heading"><h1>編み図</h1><a href="{root}plans/">制作予定 →</a></div>
     <div class="pattern-search" hidden>

@@ -42,6 +42,9 @@ def internal_target(source, href):
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.h1_count = 0
+        self.missing_alt = []
+        self.og = {}
         self.lang = ""
         self.title = ""
         self.in_title = False
@@ -53,11 +56,15 @@ class PageParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "html":
+        if tag == "h1":
+            self.h1_count += 1
+        elif tag == "html":
             self.lang = attrs.get("lang", "")
         elif tag == "title":
             self.in_title = True
         elif tag == "meta":
+            if attrs.get("property", "").startswith("og:"):
+                self.og[attrs["property"]] = attrs.get("content")
             if attrs.get("name") == "description":
                 self.description = attrs.get("content", "")
             if attrs.get("name") == "robots":
@@ -68,6 +75,8 @@ class PageParser(HTMLParser):
             self.links.add(attrs["href"])
         elif tag == "img" and attrs.get("src"):
             self.images.add(attrs["src"])
+            if "alt" not in attrs:
+                self.missing_alt.append(attrs["src"])
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -101,6 +110,11 @@ def check():
         page.feed(file.read_text(encoding="utf-8"))
         assert page.lang == "ja", f"Wrong language: {url}"
         assert page.title.strip() and page.description.strip(), f"Missing title or description: {url}"
+        assert page.h1_count == 1, f"Expected one h1: {url}"
+        assert not page.missing_alt, f"Missing image alt: {url}: {page.missing_alt}"
+        assert page.og.get("og:url") == url, f"Wrong og:url: {url}"
+        assert page.og.get("og:title") == page.title, f"Wrong og:title: {url}"
+        assert page.og.get("og:description") == page.description, f"Wrong og:description: {url}"
         assert page.canonical == url, f"Wrong canonical: {url}"
         assert "noindex" not in page.robots.lower(), f"Noindex URL in sitemap: {url}"
         if url.startswith(SITE + BASE + "writing/") and url != SITE + BASE + "writing/":
