@@ -25,7 +25,7 @@ def fetch(url, types, digest=None):
                 if digest and sha256(data).hexdigest() != digest:
                     raise ValueError("Public sitemap differs from the build")
                 if mime != "text/html":
-                    print(url, response.status, mime, len(data), "bytes", flush=True)
+                    print(f"::notice::{url} HTTP {response.status} {mime} {len(data)} bytes")
                 return data
         except (OSError, ValueError) as error:
             if delay == 60:
@@ -54,12 +54,12 @@ def check(digest):
     try:
         with urlopen(robots.url, timeout=20) as response:
             data = response.read().decode()
-            print("Host robots:", response.status, data[:1000])
+            print(f"::notice::Host robots.txt HTTP {response.status}")
             robots.parse(data.splitlines())
     except HTTPError as error:
         if error.code != 404:
             raise
-        print("Host robots: 404")
+        print("::notice::Host robots.txt HTTP 404")
         robots.parse([])
     print("Host robots:", robots.site_maps(), "allow_all:", robots.allow_all)
     for url in [sitemap, *urls]:
@@ -67,7 +67,7 @@ def check(digest):
             raise ValueError(f"Host robots blocks {url}")
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(check_page, urls))
-    print(f"Verified {len(urls)} public URLs, HTTP 200 and matching canonicals")
+    print(f"::notice::Verified {len(urls)} public URLs, HTTP 200 and matching canonicals")
 
 
 if __name__ == "__main__":
