@@ -421,3 +421,7 @@ Codex Cloud を含むエージェント向けの記事作成ルールは、リ�
 表示言語に合わせてHTMLの `lang`、タイトル、description、OGメタ情報を更新します。canonicalとサイトマップは既存の単一URLを維持し、独立英語ページを示すhreflangは付けません。検索エンジンやSNSが取得する初期HTMLは日本語のため、英語の検索登録・共有カードには制約があります。
 
 検証：通常のPythonチェックとビルド後、`node tests/home-i18n.browser.cjs`（PlaywrightとChromiumが必要、`CHROMIUM_PATH` 指定可）。日本語・英語・その他言語、保存と切り替え、保存禁止、JS無効、320/375/768/1280px、リンク・アセットを確認します。
+
+## 編み図
+
+[追加・改訂の手順](docs/patterns.md)と[入力例](docs/pattern-example.json)を参照してください。

@@ -15,6 +15,7 @@ from xml.sax.saxutils import escape as xml_escape
 import markdown
 
 from gallery import render_galleries
+from patterns import render_patterns
 from kigo import load_kigo
 from works_catalog import render_catalog, yen
 from game_history import render_games
@@ -268,6 +269,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
         ("Works", "作品", "works/"),
         ("Writing", "文章", "writing/"),
         ("Gallery", "ギャラリー", "gallery/handwork/"),
+        ("編み図", "編み図", "patterns/"),
     ]
     if BOOKS:
         nav.append(("Books", "本", "books/"))
@@ -275,6 +277,8 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
         f'<a href="{local(p)}" {"aria-current=\"page\"" if p == path else ""}>{ja if path == "" else en}</a>'
         for en, ja, p in nav
     )
+    pattern_assets = (f'<link rel="stylesheet" href="{local("assets/patterns.css")}">'
+                      f'<script defer src="{local("assets/patterns.js")}"></script>') if path.startswith("patterns/") else ""
     kigo_assets = (f'<link rel="stylesheet" href="{local("assets/kigo.css")}">'
                    f'<script src="{local("assets/kigo.js")}" defer></script>') if path == "" else ""
     timeline_script = ""
@@ -323,7 +327,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{e(SITE['name'])}"><link rel="stylesheet" href="{local('assets/style.css')}?v={STYLE_VERSION}">
 <link rel="stylesheet" href="{local('assets/seasonal.css')}"><script src="{local('assets/seasonal.js')}" defer></script>
-{og_image}{structured}{works_assets}{f'<link rel="stylesheet" href="{local("assets/louvre-notes.css")}">' if path == "writing/louvre-viewing-notes/" else ""}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
+{og_image}{pattern_assets}{structured}{works_assets}{f'<link rel="stylesheet" href="{local("assets/louvre-notes.css")}">' if path == "writing/louvre-viewing-notes/" else ""}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
 <div class="brand-lockup"><a class="brand" href="{local('')}">{e(SITE['name'])}<small>{e(SITE['name_en'])}</small></a>{seasonal_mark}</div>
 <nav aria-label="メインナビゲーション">{nav_html}</nav>{language_switch}</header><main id="main">{body}</main>
 <footer class="footer"><span>{e(SITE['name'])} / {e(SITE['name_en'])}</span><a href="#main">上へ戻る ↑</a></footer></div></body></html>'''
@@ -793,7 +797,8 @@ def build() -> None:
     write("timeline", page("History", "人生の節目や経験をたどる人生年表。アニメ・映画・読書・ゲームはカテゴリー別に閲覧できます。", "timeline/", render_timeline(unified, local, e, external, image_url)))
     write_migration_artifacts(OUT / "timeline", unified)
 
-    render_galleries(CONTENT, write, page, local, e, external, digital_galleries)
+    backlinks = render_patterns(CONTENT, write, page, local, ORIGIN)
+    render_galleries(CONTENT, write, page, local, e, external, digital_galleries, backlinks)
 
     # Use published, indexable pages actually written to dist.
     article_dates = {}

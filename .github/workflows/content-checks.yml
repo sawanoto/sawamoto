@@ -8,6 +8,7 @@ on:
       - scripts/check_seo.py
       - build.py
       - gallery.py
+      - patterns.py
       - kigo.py
       - life_timeline.py
       - game_history.py

@@ -36,17 +36,17 @@ const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../content/w
     }
    }
    await page.goto('https://site.test/sawamoto/works/');
-   assert.equal(await page.locator('.catalog-work').count(),7);
+   assert.equal(await page.locator('.catalog-work:not(.catalog-service)').count(),catalog.length);
    assert.equal(await page.locator('.catalog-status').count(),0);
    for(const item of catalog) {
     const card=page.locator(`#work-${item.id}`);
     assert.equal(await card.locator('.catalog-price').textContent(), `${item.fixedBasePrice.toLocaleString('en-US')}円`);
     await card.locator('summary').click();
     const times=card.locator('dt').filter({hasText:'制作時間'});
-    assert.equal(await times.count(),item.productionMinutes===null?0:1);
-    if(item.productionMinutes!==null) assert.equal(await times.locator('..').locator('dd').textContent(), `${item.productionMinutes/60}時間${item.productionTimeMinimum?'以上':''}`);
+    assert.equal(await times.count(),item.productionMinutes==null?0:1);
+    if(item.productionMinutes!=null) assert.equal(await times.locator('..').locator('dd').textContent(), `${item.productionMinutes/60}時間${item.productionTimeMinimum?'以上':''}`);
    }
-   assert(await page.locator('.catalog').evaluate(el=>el.getBoundingClientRect().top<600));
+   assert(await page.locator('.catalog:not(.catalog-services)').evaluate(el=>el.getBoundingClientRect().top<600));
    assert(await page.locator('.catalog-purchase').evaluate(el=>el.compareDocumentPosition(document.querySelector('.catalog')) & Node.DOCUMENT_POSITION_PRECEDING));
    await page.goto('https://site.test/sawamoto/about/');
    assert.equal(await page.locator('#hobbies').count(),1);
