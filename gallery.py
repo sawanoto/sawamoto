@@ -67,14 +67,18 @@ def render_cards(items, local, e, external, physical=False):
         photos = ''.join(f'<a href="{local(src)}" class="gallery-photo"><img src="{local(src)}" alt="{e(item.get("title") or "作品写真")}" loading="lazy" decoding="async"></a>' for src in item['photos'])
         text = ''.join(f'<p>{e(item.get(key, ""))}</p>' for key in ('place', 'materials', 'description') if item.get(key))
         links = ''.join(external(label, item[key]) for key, label in [('article_url', '関連記事'), ('sale_url', '販売ページ')] if item.get(key))
+        for url, title in item.get("patterns", []):
+            links += f' <a href="{url}">{e(title)}の編み図</a>'
         kind_attr = f' data-physical-kind="{item["kind"]}"' if physical else ''
         label = f'<p class="gallery-kind">{KINDS[item["kind"]]}</p>' if physical else ''
         cards.append(f'<article class="gallery-card"{kind_attr} id="work-{item["id"]}"><div class="gallery-photos">{photos}</div><time datetime="{item["date"]}">{item["date"]}</time>{label}<h2>{e(item.get("title") or "無題")}</h2>{text}<p>{links}</p></article>')
     return ''.join(cards)
 
 
-def render_galleries(content, write, page, local, e, external, digital_galleries=""):
+def render_galleries(content, write, page, local, e, external, digital_galleries="", backlinks=None):
     entries = load_entries(content)
+    for item in entries:
+        item["patterns"] = (backlinks or {}).get(item["id"], [])
     physical_items = [item for item in entries if item['kind'] in ('children', 'handwork')]
     physical_cards = render_cards(physical_items, local, e, external, physical=True)
     portraits = sorted((x for x in entries if x['kind'] == 'portrait'),

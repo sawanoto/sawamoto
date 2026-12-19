@@ -1,0 +1,33 @@
+.patterns {max-width: 52rem; margin: 2rem auto; overflow-wrap: anywhere}
+.patterns h1 {font-size: clamp(1.5rem, 5vw, 2.4rem); margin: .25em 0}
+.patterns h2 {font-size: 1.22rem; margin: 1.4em 0 .4em}
+.patterns img {width: 100%; height: 10rem; object-fit: contain; background: var(--paper)}
+.patterns .intro {display: flow-root; margin-top: 1rem}
+.patterns .intro img {float: right; width: 28%; max-width: 9rem; height: auto; margin-left: .8rem}
+.patterns .filters:not([hidden]), .patterns .catalog {
+  display: grid; gap: .8rem; margin: 1.5rem 0; align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr))
+}
+.patterns .catalog {grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: stretch}
+.patterns article {padding: 1rem; border: 1px solid var(--line); background: var(--white)}
+.patterns article h2 {margin-top: .5rem}
+.patterns button, .patterns .filters input, .patterns select {
+  font: inherit; color: inherit; padding: .3rem; min-height: 44px;
+  border: 1px solid var(--muted); border-radius: .35rem; background: var(--white)
+}
+.patterns .filters input, .patterns select {display: block; width: 100%}
+.patterns button {background: var(--accent); color: white; cursor: pointer}
+.patterns table {width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--white)}
+.patterns caption {text-align: left; font-weight: bold; padding: .6rem 0}
+.patterns th, .patterns td {text-align: center; padding: .25rem; border-bottom: 1px solid var(--line)}
+.patterns thead, .patterns tfoot {background: var(--accent); color: white}
+.patterns thead th:first-child {width: 3.4rem}
+.patterns thead th:nth-child(2) {width: 2.8rem}
+.patterns thead th:last-child {width: 4rem}
+.patterns td:nth-child(3) {text-align: left}
+.patterns td label {display: grid; place-items: center; min-height: 46px; cursor: pointer}
+.patterns td input {width: 1.6rem; height: 1.6rem; accent-color: var(--accent)}
+.patterns tr:has(:checked) {background: #e0ebdf; color: var(--accent)}
+.patterns tr:has(:checked) td:nth-child(3) {text-decoration: line-through}
+.patterns .progress:not([hidden]) {display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums}
+.patterns .progress button {flex: none}

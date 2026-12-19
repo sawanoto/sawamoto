@@ -1,0 +1,29 @@
+{
+  "id": "sample-sleeves",
+  "slug": "sample-sleeves",
+  "title": "記入例の袖",
+  "version": 1,
+  "status": "未検証",
+  "planned": "2027-01-10",
+  "method": "棒針編み",
+  "category": "衣類",
+  "season": "冬",
+  "techniques": ["メリヤス編み"],
+  "tags": ["袖"],
+  "ai": true,
+  "galleryIds": [],
+  "groups": [
+    {"name": "左袖・往復編み", "steps": [
+      {"id": "left-body", "row": "1〜4", "rows": 4, "stitches": 20, "text": "メリヤス編み"}
+    ]},
+    {"name": "右袖・往復編み", "steps": [
+      {"id": "right-body", "row": "1〜4", "rows": 4, "stitches": 20, "text": "メリヤス編み"}
+    ]},
+    {"name": "仕立て", "steps": [
+      {"id": "sew", "text": "袖を縫い合わせる"}
+    ]}
+  ],
+  "history": [
+    {"version": 1, "date": "2027-01-01", "change": "初版", "reason": "試作のため"}
+  ]
+}
