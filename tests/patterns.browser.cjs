@@ -16,7 +16,7 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       if (file.endsWith('.html')) {
         let body = fs.readFileSync(file, 'utf8');
         // Exercise a second pattern and a new revision without publishing fake works.
-        if (u.search) body = body.replace('patterns:christmas-bell:1:', u.search === '?other' ? 'patterns:other:1:' : 'patterns:christmas-bell:2:');
+        if (u.search) body = body.replace(/patterns:christmas-bell:\d+:/, u.search === '?other' ? 'patterns:other:1:' : 'patterns:christmas-bell:9999:');
         return route.fulfill({body, contentType:'text/html; charset=utf-8'});
       }
       return route.fulfill({path:file});
@@ -35,14 +35,51 @@ const url = 'https://patterns.test/sawamoto/patterns/';
     assert.equal(page.url(), url + 'potato/');
     await page.setViewportSize({width:320, height:600});
     await page.goto(url);
+    const folder = path.resolve(__dirname, '../content/patterns');
+    const patterns = fs.readdirSync(folder).filter(name => name.endsWith('.json'))
+      .map(name => JSON.parse(fs.readFileSync(path.join(folder, name))));
+    const plans = patterns.filter(p => p.planned).sort((a,b) => a.planned.localeCompare(b.planned));
+    const links = await page.locator('.catalog article a').evaluateAll(as => as.map(a => a.href));
+    for (const p of patterns.filter(p => p.groups)) {
+      const detail = url + p.slug + '/';
+      assert(links.includes(detail));
+      await page.goto(detail);
+      await fits();
+      assert((await page.locator('.intro').textContent()).includes(p.status));
+      if (p.galleryIds?.length) {
+        assert(await page.locator('.intro img').evaluate(img => img.naturalWidth > 0));
+        if (p.photoLabel) assert((await page.locator('.intro').textContent()).includes(p.photoLabel));
+      }
+      const steps = p.groups.flatMap(g => g.steps);
+      const inputs = page.locator('#steps input');
+      assert.equal(await inputs.count(), steps.length);
+      assert.equal(await page.locator('#steps table').count(), p.groups.length);
+      const sum = steps.reduce((acc,s) => acc + (s.stitches || 0) * (s.rows || 1), 0);
+      const partial = steps.some(s => s.stitches == null);
+      const total = (sum ? sum + '目' : '') + (partial ? (sum ? '＋未集計あり' : '未集計') : '');
+      assert.equal(await page.locator('#steps p').textContent(), '総目数　' + total);
+      assert.equal(await page.locator('#steps :checked').count(), 0);
+      await inputs.evaluateAll(list => list.forEach(input => input.click()));
+      assert((await page.locator('#steps output').textContent()).endsWith('　' + total));
+      await page.reload();
+      assert.equal(await page.locator('#steps :checked').count(), steps.length);
+    }
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(url + 'plans/');
+    const targets = await page.locator('main li a').evaluateAll(as => as.map(a => a.href));
+    assert.deepEqual(targets, plans.filter(p => p.groups).map(p => url + p.slug + '/#steps'));
+    await page.locator('main li a').first().click();
+    assert(await page.locator('#steps:target').isVisible());
+    await page.goto(url);
     await page.fill('[type=search]', 'ベル');
     const cards = page.locator('.catalog article:visible');
     assert.equal(await cards.count(), 1);
-    await page.selectOption('[name=status]', '編み図未登録');
+    await page.selectOption('[name=status]', '未検証');
     assert.equal(await cards.count(), 0);
     await page.click('.filters button');
     await page.selectOption('[name=techniques]', '細編み');
-    await cards.first().locator('a').click();
+    await page.fill('[type=search]', 'クリスマスベル');
+    await cards.locator('a').click();
     const bell = url + 'christmas-bell/';
     assert.equal(page.url(), bell);
     const boxes = page.locator('#steps input');

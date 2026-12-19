@@ -132,6 +132,8 @@ def details(p):
         value = p.get(key)
         if value:
             html += f'<div>{label}　{escape("・".join(value) if isinstance(value, list) else value)}</div>'
+    if p.get('note'):
+        html += f'<div>{escape(p["note"])}</div>'
     if p.get('ai'):
         html += '<div>AIと共同で設計しました。</div>'
     if p['status'] == '未検証':
@@ -151,7 +153,10 @@ def gallery_links(p, photos, backlinks, local, origin, url, title):
         related += f'<li><a href="{href}">{escape(item.get("title") or p["title"])}（{item["date"]}）</a></li>'
         if not image:
             src = local(item['photos'][0])
-            image = f'<img src="{src}" loading="lazy" alt="{title}の完成写真">'
+            label = escape(p.get('photoLabel', '完成写真'))
+            image = f'<img src="{src}" loading="lazy" alt="{title}の{label}">'
+            if p.get('photoLabel'):
+                image += f'<small>写真は{label}です。</small>'
             entity = {'@type': 'CreativeWork', '@id': origin + url + '#pattern',
                       'name': p['title'], 'image': origin + src}
     return image, related, entity
@@ -174,7 +179,8 @@ def render_patterns(content, write, page, local, origin):
         url = local(path)
         title = escape(p['title'])
         status = p['status']
-        link = f'<a href="{url}">{title}</a>'
+        target = url + '#steps' if p.get('groups') else url
+        link = f'<a href="{target}">{title}</a>'
         if p.get('planned') or status == '制作予定':
             day = p.get('planned', '未定')
             plans.append((day, f'<li>{day}　{link if status != "制作予定" else title}　{escape(p.get("season",""))}　{status}</li>'))
@@ -216,6 +222,6 @@ def render_patterns(content, write, page, local, origin):
     <a href="{root}plans/">制作予定を見る →</a>{filters(records)}<div class="catalog">{listing}</div></div>"""
     write('patterns', page('編み図一覧', '澤本の編み図と制作記録。技法や目数で探し、段ごとの進み具合を記録できます。', 'patterns/', body))
     items = ''.join(item for _, item in sorted(plans))
-    body = back + '<h1>制作予定</h1>' + (f'<ul>{items}</ul>' if items else '<p>現在、登録されている予定はありません。</p>')
+    body = back + '<h1>制作予定</h1><p>日付は目安です。作品名から工程表を開けます。</p>' + (f'<ul>{items}</ul>' if items else '<p>現在、登録されている予定はありません。</p>')
     write('patterns/plans', page('制作予定', '編み物の制作予定を日付順に掲載します。', 'patterns/plans/', body, indexable=False))
     return backlinks
