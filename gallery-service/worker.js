@@ -1,3 +1,4 @@
+import { endpoint, submit } from './external.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -28,9 +29,15 @@ export async function authorize(request, env) {
     const token = request.headers.get('Cf-Access-Jwt-Assertion');
     if (!token) fail('本人認証が必要です。', 401);
     const {payload} = await jwtVerify(token, keys.get(issuer), {issuer, audience:env.ACCESS_AUD, algorithms:['RS256']});
+    if (new URL(request.url).pathname===endpoint) {
+      if (!env.SUBMISSION_CLIENT_ID?.trim()) fail('外部投稿は無効です。',503);
+      if (!payload.exp || payload.type!=='app' || payload.sub!=='' || payload.common_name!==env.SUBMISSION_CLIENT_ID)
+        fail('外部投稿の権限がありません。',403);
+      return;
+    }
     if (!payload.exp || !payload.sub || payload.email !== env.OWNER_EMAIL) fail('本人のみ利用できます。', 403);
   } catch (error) {
-    if (error.status === 403) throw error;
+    if (error.status === 403 || error.status === 503) throw error;
     fail('本人認証が必要です。再ログインしてください。', 401);
   }
 }
@@ -162,7 +169,7 @@ export class Repository {
     const tree = await this.api('/git/trees','POST',{base_tree:snapshot.tree,tree:changes});
     const commit = await this.api('/git/commits','POST',{message:`gallery: ${remove?'delete':'save'} ${item.id}`,tree:tree.sha,parents:[snapshot.head]});
     await this.api(`/git/refs/heads/${this.env.BRANCH}`,'PATCH',{sha:commit.sha,force:false});
-    return {commit:commit.sha};
+    return {commit:commit.sha,...(item.number ? {number:item.number} : {})};
   }
 }
 
@@ -172,9 +179,10 @@ export default {
     try {
       await authorize(request, env);
       const url = new URL(request.url);
-      if (request.method !== 'GET' && (request.headers.get('Origin') !== url.origin || request.headers.get('X-Gallery-Request') !== '1')) fail('投稿元を確認できません。',403);
+      if (url.pathname!==endpoint && request.method !== 'GET' && (request.headers.get('Origin') !== url.origin || request.headers.get('X-Gallery-Request') !== '1')) fail('投稿元を確認できません。',403);
       const repo = new Repository(env);
-      if (url.pathname === '/api/items' && request.method === 'GET') {
+      if (url.pathname===endpoint) response=json(await submit(request,repo,env.IMAGES,validate),201);
+      else if (url.pathname === '/api/items' && request.method === 'GET') {
         const snapshot=await repo.snapshot();
         const files=snapshot.files.filter(x=>/^content\/galleries\/[0-9a-f-]{36}\.json$/.test(x.path));
         // Leave room for Access and tree lookups under the 50-subrequest limit.
