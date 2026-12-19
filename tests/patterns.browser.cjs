@@ -27,6 +27,10 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       for (const slug of ['', 'christmas-bell/', 'plans/', 'potato/']) {
         await page.goto(url + slug);
         await fits();
+        if (!slug && width <= 375) {
+          const columns = await page.locator('.catalog').evaluate(el => getComputedStyle(el).gridTemplateColumns);
+          assert.equal(columns.split(' ').length, 2);
+        }
       }
     }
     assert(await page.locator('.intro img').evaluate(img => img.naturalWidth > 0));
@@ -39,10 +43,17 @@ const url = 'https://patterns.test/sawamoto/patterns/';
     const patterns = fs.readdirSync(folder).filter(name => name.endsWith('.json'))
       .map(name => JSON.parse(fs.readFileSync(path.join(folder, name))));
     const plans = patterns.filter(p => p.planned).sort((a,b) => a.planned.localeCompare(b.planned));
+    assert.equal(await page.locator('.pattern-index select, .pattern-index button').count(), 0);
+    assert.equal(await page.locator('.pattern-index input').count(), 1);
+    assert(!/AIと共同|旧試作品|初回作品|細編み|総目数/.test(await page.locator('.pattern-index').innerText()));
     const links = await page.locator('.catalog article a').evaluateAll(as => as.map(a => a.href));
     for (const p of patterns.filter(p => p.groups)) {
       const detail = url + p.slug + '/';
       assert(links.includes(detail));
+      const tile = page.locator('.catalog article').nth(links.indexOf(detail));
+      assert.equal(await tile.locator('h2').textContent(), p.title);
+      assert.equal(await tile.locator('.placeholder').count(), p.galleryIds?.length ? 0 : 1);
+      assert.equal(await tile.locator('small').count(), p.status === '未検証' ? 1 : 0);
       await page.goto(detail);
       await fits();
       const badge = page.locator('.intro h1 small');
@@ -60,7 +71,7 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       }
       if (p.galleryIds?.length) {
         assert(await page.locator('.intro img').evaluate(img => img.naturalWidth > 0));
-        if (p.photoLabel) assert((await page.locator('.intro').textContent()).includes(p.photoLabel));
+        if (p.photoLabel) assert(!(await page.locator('.intro').innerHTML()).includes(p.photoLabel));
       }
       const steps = p.groups.flatMap(g => g.steps);
       const inputs = page.locator('#steps input');
@@ -77,6 +88,7 @@ const url = 'https://patterns.test/sawamoto/patterns/';
         steps.length + ' / ' + steps.length + ' 工程完了' + (partial ? '' : '　' + sum + '目'));
       await page.reload();
       assert.equal(await page.locator('#steps :checked').count(), steps.length);
+      await page.goto(url);
     }
     await page.evaluate(() => localStorage.clear());
     await page.goto(url + 'plans/');
@@ -88,10 +100,12 @@ const url = 'https://patterns.test/sawamoto/patterns/';
     await page.fill('[type=search]', 'ベル');
     const cards = page.locator('.catalog article:visible');
     assert.equal(await cards.count(), 1);
-    await page.selectOption('[name=status]', '未検証');
-    assert.equal(await cards.count(), 0);
-    await page.click('.filters button');
-    await page.selectOption('[name=techniques]', '細編み');
+    for (const term of ['細編み', '未検証', '季節飾り']) {
+      await page.fill('[type=search]', term);
+      assert.equal(await cards.count(), 0);
+    }
+    await page.fill('[type=search]', '');
+    assert.equal(await cards.count(), links.length);
     await page.fill('[type=search]', 'クリスマスベル');
     await cards.locator('a').click();
     const bell = url + 'christmas-bell/';
