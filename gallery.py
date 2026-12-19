@@ -110,5 +110,12 @@ def render_galleries(content, write, page, local, e, external, digital_galleries
                 f'<div class="gallery-grid">{portrait_cards or "<p>似顔絵はまだ掲載していません。</p>"}</div>{portrait_nav}</section>'
             )
             body = heading + physical + digital_galleries + life + portrait + f'<dialog id="photo-view"><button type="button" autofocus>閉じる</button><img alt="作品写真の拡大"></dialog><link rel="stylesheet" href="{local("assets/gallery.css")}"><script src="{local("assets/gallery.js")}" defer></script>'
-            write(path.rstrip('/'), page('Gallery', description, path, body))
+            title, summary = {
+                'handwork': ('手仕事と実物作品のギャラリー', '編み物や手仕事など、制作した作品を写真と制作日でたどれます。'),
+                'children': ('子どもの作品ギャラリー', '子どもの工作や絵など、親子で残した作品の写真を紹介します。'),
+                'portrait': ('1分似顔絵のギャラリー', '人物を観察し、短い時間で描いた似顔絵の記録です。'),
+                'life': ('暮らしの写真ギャラリー', '日々の暮らしの写真を撮影日順に掲載しています。'),
+            }[kind]
+            suffix = f'（{index+1}ページ目）' if index else ''
+            write(path.rstrip('/'), page(title + suffix, summary + suffix, path, body))
     write('gallery-admin', page('作品の投稿', '本人専用の投稿画面について。', 'gallery-admin/', '<div class="page-heading"><h1>作品の投稿</h1><p>投稿画面は本人認証で保護された別の専用URLで利用します。現在は初期設定待ちです。</p><p>設定手順は<a href="https://github.com/sawanoto/sawamoto/blob/main/docs/gallery-setup.md">スマホ投稿の初期設定ガイド</a>を確認してください。</p></div>', indexable=False))
