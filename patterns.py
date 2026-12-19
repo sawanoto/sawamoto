@@ -11,9 +11,6 @@ from gallery import load_entries
 STATUSES = ('制作予定', '未検証', '制作中', '制作確認済み', '要改善', '編み図未登録')
 FILTERS = dict(method='編み方', category='分類', season='季節・行事', techniques='技法',
                status='制作状態', duration='制作時間', total='総目数')
-FIELDS = dict(yarn='使用毛糸', thickness='太さ', material='素材', color='色', needles='針',
-              weight='使用量', size='完成寸法')
-NOTES = dict(finish='仕上げ', thoughts='制作後の感想', improvements='改善点')
 
 
 def positive(value):
@@ -92,28 +89,59 @@ def summary(steps):
     return f'{sum(c or 0 for c in counts)}目' + ('＋未集計あり' if None in counts else '')
 
 
+def progress_digest(groups):
+    # Wording for the compact view must not invalidate saved checklists.
+    original = []
+    for group in groups:
+        data = {k: v for k, v in group.items() if k not in ('tip', 'shortName')}
+        data['steps'] = [{k: v for k, v in step.items() if k != 'short'} for step in group['steps']]
+        original.append(data)
+    return hashlib.sha256(json.dumps(original, sort_keys=True).encode()).hexdigest()
+
+
+def complete_total(steps):
+    return bool(steps) and all(count(step) is not None for step in steps)
+
+
+def row_labels(steps):
+    rows = [str(s.get('row', '—')) for s in steps]
+    if len(rows) > 1 and rows[0] in ('鎖', '作り鎖'):
+        rows[0] = '作り鎖'
+        # Older records counted the foundation chain as row 1.
+        if rows[1] == '2':
+            for i in range(1, len(rows)):
+                if rows[i] != str(i + 1):
+                    break
+                rows[i] = str(i)
+    return rows
+
+
 def worksheet(p, steps):
     groups = p['groups']
-    digest = hashlib.sha256(json.dumps(groups, sort_keys=True).encode()).hexdigest()
+    digest = progress_digest(groups)
     key = f'sawamoto:patterns:{p["id"]}:{p["version"]}:{digest}'
-    html = f"""<section id="steps" data-key="{key}"><h2>工程表</h2>
+    html = f"""<section id="steps" aria-label="工程表" data-key="{key}">
     <div class="progress" hidden><output aria-live="polite"></output>
     <button type="button">リセット</button></div><small role="alert"></small>"""
     for group in groups:
-        html += f"""<table><caption>{escape(group['name'])}</caption>
+        name = escape(group.get('shortName', group['name']))
+        tip = f'<small>{escape(group["tip"])}</small>' if group.get('tip') else ''
+        html += f"""<table><caption>{name}{tip}</caption>
         <thead><tr><th>完了</th><th>段</th><th>編み方</th><th>目数</th></tr></thead><tbody>"""
-        for step in group['steps']:
+        for step, label_row in zip(group['steps'], row_labels(group['steps'])):
             n = count(step)
-            row = escape(str(step.get('row', '—')))
-            text = escape(step['text'])
+            row = escape(label_row)
+            text = escape(step.get('short', step['text']))
             if step.get('rows', 1) > 1:
                 text += f'（{step["rows"]}段' + (f' × {step["stitches"]}目' if n else '') + '）'
-            label = f'{escape(group["name"])} {row} {text} 完了'
+            label = f'{name} {row} {text} ' + (f'{n}目 ' if n else '') + '完了'
             html += f"""<tr><td><label><input type="checkbox" disabled aria-label="{label}"
             value="{step['id']}" data-count="{n or ''}"></label></td><th scope="row">{row}</th>
-            <td>{text}</td><td>{n or '未集計'}</td></tr>"""
-        html += f'</tbody><tfoot><tr><th colspan="3">合計</th><td>{summary(group["steps"])}</td></tr></tfoot></table>'
-    return html + f'<p>総目数　{summary(steps)}</p></section>'
+            <td>{text}</td><td>{n or '—'}</td></tr>"""
+        html += '</tbody></table>'
+    if complete_total(steps):
+        html += f'<p class="total">総目数　{summary(steps)}</p>'
+    return html + '</section>'
 
 
 def filters(records):
@@ -126,32 +154,21 @@ def filters(records):
     return html + '<button type="button">条件をクリア</button><output role="status"></output></div>'
 
 
-def details(p):
-    html = ''
-    for key, label in FIELDS.items():
-        value = p.get(key)
-        if value:
-            html += f'<div>{label}　{escape("・".join(value) if isinstance(value, list) else value)}</div>'
-    if p.get('note'):
-        html += f'<div>{escape(p["note"])}</div>'
-    if p.get('ai'):
-        html += '<div>AIと共同で設計しました。</div>'
-    if p['status'] == '未検証':
-        html += '<strong>実際に編んで確認していない編み図です。</strong>'
-    return html
+def materials(p):
+    values = [p[k] for k in ('yarn', 'thickness', 'material', 'color', 'needles') if p.get(k)]
+    return ' / '.join(escape(v) for v in values)
 
 
 def gallery_links(p, photos, backlinks, local, origin, url, title):
-    image = related = ''
+    image = href = ''
     entity = None
     for gid in p.get('galleryIds', []):
         if gid not in photos:
             continue
         item = photos[gid]
         backlinks.setdefault(gid, []).append((url, p['title']))
-        href = local('gallery/handwork/') + '#work-' + gid
-        related += f'<li><a href="{href}">{escape(item.get("title") or p["title"])}（{item["date"]}）</a></li>'
         if not image:
+            href = local('gallery/handwork/') + '#work-' + gid
             src = local(item['photos'][0])
             label = escape(p.get('photoLabel', '完成写真'))
             image = f'<img src="{src}" loading="lazy" alt="{title}の{label}">'
@@ -159,7 +176,7 @@ def gallery_links(p, photos, backlinks, local, origin, url, title):
                 image += f'<small>写真は{label}です。</small>'
             entity = {'@type': 'CreativeWork', '@id': origin + url + '#pattern',
                       'name': p['title'], 'image': origin + src}
-    return image, related, entity
+    return image, href, entity
 
 
 def render_patterns(content, write, page, local, origin):
@@ -190,35 +207,31 @@ def render_patterns(content, write, page, local, origin):
         duration = (('約' if p.get('approximate') else '') + str(p['minutes']) + '分') if p.get('minutes') else ''
         record = {k: [p[k]] if p.get(k) else [] for k in ('method', 'category', 'season', 'status')}
         record.update(techniques=p.get('techniques', []), duration=[duration] if duration else [],
-                      total=[summary(steps)] if steps else [])
+                      total=[summary(steps)] if complete_total(steps) else [])
         records.append(record)
         meta = ' · '.join(escape(v) for values in record.values() for v in values)
         tags = ' '.join('#' + escape(t) for t in p.get('tags', []))
-        image, related, entity = gallery_links(p, photos, backlinks, local, origin, url, title)
+        image, href, entity = gallery_links(p, photos, backlinks, local, origin, url, title)
         data = escape(json.dumps(record, ensure_ascii=False))
         card = f"""<article data-filter="{data}"><a href="{url}">{image}<h2>{title}</h2></a>
         <div>{meta}</div><small>{tags}</small></article>"""
         cards.append((not bool(steps), card))
-        body = f'<div class="patterns">{back}<div class="intro">{image}<h1>{title}</h1>{meta} {tags}{details(p)}</div>'
+        badge = '<small>未検証</small>' if status == '未検証' else ''
+        photo = f'<a class="photo" href="{href}">{image}</a>' if image else ''
+        body = (f'<div class="patterns pattern-detail">{back}<div class="intro">{photo}'
+                f'<h1>{title}{badge}</h1>{materials(p)}</div>')
         if steps:
             body += worksheet(p, steps)
         else:
             body += '<p>工程表はまだ登録されていません。</p>'
-        for key, label in NOTES.items():
-            if p.get(key):
-                body += f'<h2>{label}</h2><p>{escape(p[key])}</p>'
-        if related:
-            body += f'<h2>ギャラリーの関連作品</h2><ul>{related}</ul>'
-        body += f'<p>第{p["version"]}版</p>'
-        if p.get('history'):
-            body += '<h2>改訂履歴</h2>'
-            for r in p['history']:
-                body += f'<p>第{r["version"]}版（{r["date"]}）{escape(r["change"])}　{escape(r.get("reason",""))}</p>'
+        finish = p.get('shortFinish') or p.get('finish')
+        if finish:
+            body += f'<p class="finish"><strong>仕上げ</strong>　{escape(finish)}</p>'
         desc = p['title'] + 'の編み図。' + meta + (f'。全{len(steps)}工程をチェックできます。' if steps else '')
         write(path.rstrip('/'), page(p['title'] + 'の編み図', desc, path, body + '</div>',
                                      indexable=bool(steps), entity=entity))
     listing = ''.join(card for _, card in sorted(cards, key=lambda pair: pair[0]))
-    body = f"""<div class="patterns"><p class="kicker">Patterns</p><h1>編み図</h1>
+    body = f"""<div class="patterns"><p class="kicker">Patterns</p><h1>編み図</h1><p>AIと共同で設計した編み図を含みます。</p>
     <a href="{root}plans/">制作予定を見る →</a>{filters(records)}<div class="catalog">{listing}</div></div>"""
     write('patterns', page('編み図一覧', '澤本の編み図と制作記録。技法や目数で探し、段ごとの進み具合を記録できます。', 'patterns/', body))
     items = ''.join(item for _, item in sorted(plans))

@@ -30,7 +30,7 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       }
     }
     assert(await page.locator('.intro img').evaluate(img => img.naturalWidth > 0));
-    await page.locator('.patterns li a').first().click();
+    await page.locator('.intro .photo').first().click();
     await page.locator(':target a[href$="/patterns/potato/"]').click();
     assert.equal(page.url(), url + 'potato/');
     await page.setViewportSize({width:320, height:600});
@@ -45,7 +45,19 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       assert(links.includes(detail));
       await page.goto(detail);
       await fits();
-      assert((await page.locator('.intro').textContent()).includes(p.status));
+      const badge = page.locator('.intro h1 small');
+      assert.equal(await badge.count(), p.status === '未検証' ? 1 : 0);
+      if (p.status === '未検証') assert.equal(await badge.textContent(), '未検証');
+      const body = await page.locator('.patterns').innerText();
+      for (const hidden of ['AIと共同', '改訂履歴', '関連作品', '未集計', p.note, p.thoughts, p.improvements].filter(Boolean))
+        assert(!body.includes(hidden), hidden);
+      if (p.slug === 'christmas-wreath') {
+        const rows = page.locator('table').first().locator('tbody tr');
+        assert.equal(await rows.nth(0).locator('th').textContent(), '作り鎖');
+        assert.equal(await rows.nth(1).locator('th').textContent(), '1');
+        assert.equal(await rows.nth(1).locator('td').nth(1).textContent(), '濃緑・細編み');
+        assert.equal(body.split('休めた糸').length, 2);
+      }
       if (p.galleryIds?.length) {
         assert(await page.locator('.intro img').evaluate(img => img.naturalWidth > 0));
         if (p.photoLabel) assert((await page.locator('.intro').textContent()).includes(p.photoLabel));
@@ -56,11 +68,13 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       assert.equal(await page.locator('#steps table').count(), p.groups.length);
       const sum = steps.reduce((acc,s) => acc + (s.stitches || 0) * (s.rows || 1), 0);
       const partial = steps.some(s => s.stitches == null);
-      const total = (sum ? sum + '目' : '') + (partial ? (sum ? '＋未集計あり' : '未集計') : '');
-      assert.equal(await page.locator('#steps p').textContent(), '総目数　' + total);
+      const total = page.locator('#steps .total');
+      if (partial) assert.equal(await total.count(), 0);
+      else assert.equal(await total.textContent(), '総目数　' + sum + '目');
       assert.equal(await page.locator('#steps :checked').count(), 0);
       await inputs.evaluateAll(list => list.forEach(input => input.click()));
-      assert((await page.locator('#steps output').textContent()).endsWith('　' + total));
+      assert.equal(await page.locator('#steps output').textContent(),
+        steps.length + ' / ' + steps.length + ' 工程完了' + (partial ? '' : '　' + sum + '目'));
       await page.reload();
       assert.equal(await page.locator('#steps :checked').count(), steps.length);
     }

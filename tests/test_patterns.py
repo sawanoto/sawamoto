@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from patterns import render_patterns, summary, validate
+from patterns import progress_digest, render_patterns, row_labels, summary, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,6 +11,22 @@ ROOT = Path(__file__).resolve().parents[1]
 class PatternTests(unittest.TestCase):
     def setUp(self):
         self.sample = json.loads((ROOT / 'docs/pattern-example.json').read_text(encoding='utf8'))
+
+    def test_display_edits_preserve_progress(self):
+        groups = self.sample['groups']
+        key = progress_digest(groups)
+        groups[0].update(shortName='左袖', tip='往復編み')
+        step = groups[0]['steps'][0]
+        step['short'] = 'メリヤス'
+        self.assertEqual(key, progress_digest(groups))
+        step['stitches'] += 1
+        self.assertNotEqual(key, progress_digest(groups))
+
+    def test_chain_is_not_a_row(self):
+        for start in (1, 2):
+            steps = [{'row': r} for r in ('鎖', start, start + 1, '続き')]
+            self.assertEqual(row_labels(steps), ['作り鎖', '1', '2', '続き'])
+        self.assertEqual(row_labels([{'row': '11'}]), ['11'])
 
     def test_totals(self):
         bell = json.loads((ROOT / 'content/patterns/christmas-bell.json').read_text(encoding='utf8'))
@@ -39,7 +55,9 @@ class PatternTests(unittest.TestCase):
             self.assertLess(plans.index('先の作品'), plans.index('記入例'))
             self.assertNotIn('patterns/early', pages)
             body = pages['patterns/sample-sleeves']
-            self.assertIn('確認していない', body)
-            self.assertIn('AIと共同', body)
+            self.assertIn('<small>未検証</small>', body)
+            self.assertNotIn('AIと共同', body)
+            self.assertEqual(pages['patterns'].count('AIと共同'), 1)
+            self.assertNotIn('総目数', body)
             self.assertNotIn('<img', body)
             self.assertEqual(body.count('<table>'), 3)

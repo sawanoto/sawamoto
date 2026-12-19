@@ -29,6 +29,7 @@ const sheet = document.querySelector('.patterns #steps');
 if (sheet) {
   const boxes = [...sheet.querySelectorAll('input')];
   const key = sheet.dataset.key;
+  const countable = boxes.every(box => box.dataset.count);
   const warn = () => sheet.querySelector('small').textContent = 'この端末で進捗を保存・復元できません。';
   let saved = [];
   try {
@@ -42,9 +43,8 @@ if (sheet) {
   function refresh(save) {
     const done = boxes.filter(box => box.checked);
     const stitches = done.reduce((sum, box) => sum + Number(box.dataset.count), 0);
-    const unknown = done.some(box => !box.dataset.count);
-    const count = unknown && !stitches ? '未集計' : stitches + '目' + (unknown ? '＋未集計あり' : '');
-    sheet.querySelector('output').textContent = done.length + ' / ' + boxes.length + ' 工程完了　' + count;
+    sheet.querySelector('output').textContent = done.length + ' / ' + boxes.length + ' 工程完了' +
+      (countable ? '　' + stitches + '目' : '');
     if (save) {
       try {
         localStorage.setItem(key, JSON.stringify(done.map(box => box.value)));
