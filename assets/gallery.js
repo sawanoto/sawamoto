@@ -21,15 +21,16 @@ if (galleryFilters) {
   }
   function readCategory() {
     const url = new URL(location.href);
-    const legacyCategory = url.hash.match(/^#(physical|digital|life)-gallery$/)?.[1];
-    selectCategory(legacyCategory || url.searchParams.get('category') || (/\/gallery\/life\//.test(url.pathname) ? 'life' : 'physical'));
+    const legacyCategory = url.hash.match(/^#(physical|digital|life|portrait)-gallery$/)?.[1];
+    const route = url.pathname.match(/\/gallery\/(life|portrait)\//)?.[1];
+    selectCategory(legacyCategory || url.searchParams.get('category') || route || "physical");
   }
   buttons.forEach(button => button.addEventListener('click', () => {
     const category = button.dataset.galleryCategory;
     selectCategory(category);
     const url = new URL(location.href);
     url.searchParams.set('category', category);
-    if (/^#(physical|digital|life)-gallery$/.test(url.hash)) url.hash = '';
+    if (/^#(physical|digital|life|portrait)-gallery$/.test(url.hash)) url.hash = '';
     history.replaceState(null, '', url);
   }));
   window.addEventListener('popstate', readCategory);
@@ -51,3 +52,23 @@ if (physicalFilters) {
   }));
   physicalFilters.hidden = false;
 }
+
+// Native scroll snapping keeps vertical scrolling, pinch zoom and taps independent.
+document.querySelectorAll('.portrait-controls').forEach(controls => {
+  const strip = controls.previousElementSibling;
+  const [prev, first, second, next] = controls.querySelectorAll('button');
+  const onPhoto = () => strip.scrollLeft > strip.clientWidth / 2;
+  function show(photo) {
+    strip.scrollLeft = photo ? strip.scrollWidth - strip.clientWidth : 0;
+  }
+  function update() {
+    first.setAttribute('aria-pressed', String(!onPhoto()));
+    second.setAttribute('aria-pressed', String(onPhoto()));
+  }
+  prev.onclick = next.onclick = () => show(!onPhoto());
+  first.onclick = () => show(false);
+  second.onclick = () => show(true);
+  strip.addEventListener('scroll', update, {passive:true});
+  controls.hidden = false;
+  window.addEventListener('pageshow', () => show(false));
+});

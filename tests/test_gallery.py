@@ -74,3 +74,32 @@ class GalleryTests(unittest.TestCase):
                 self.assertEqual([id_ for id_, kind in parser.ids], [f'work-12345678-1234-4234-8234-{n:012x}' for n in reversed(range(30))])
                 self.assertEqual({kind for id_, kind in parser.ids}, {'children', 'handwork'})
                 self.assertIn('大人の作品', pages[route])
+
+    def test_portraits_order_and_pagination(self):
+        import html
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            content = root / 'content'
+            (content / 'galleries').mkdir(parents=True)
+            photo = 'assets/images/galleries/12345678-1234-4234-8234-123456789abc.jpg'
+            (root / photo).parent.mkdir(parents=True)
+            (root / photo).write_bytes(b'fixture')
+            for n in range(1, 26):
+                id_ = f'12345678-1234-4234-8234-{n:012x}'
+                item = dict(id=id_, kind='portrait', number=n, date='2026-01-01', photos=[photo])
+                if n == 25:
+                    item.update(title='<name>', description='comment', source='book', photos=[photo, photo])
+                (content / 'galleries' / f'{id_}.json').write_text(json.dumps(item))
+            pages = {}
+            render_galleries(content, lambda path, text: pages.update({path: text}), lambda t, d, p, b, **kwargs: b,
+                             lambda p: '/' + p, html.escape, lambda l, u: '')
+            first = pages['gallery/portrait']
+            self.assertEqual(first.count('class="gallery-card portrait"'), 24)
+            self.assertLess(first.index('No. 25'), first.index('No. 24'))
+            self.assertEqual(first.count('portrait-controls'), 1)
+            self.assertIn('&lt;name&gt;', first)
+            self.assertIn('出典　book', first)
+            last = pages['gallery/portrait/page/2']
+            self.assertIn('No. 1', last)
+            self.assertNotIn('portrait-controls', last)
+            self.assertNotIn('無題', last)

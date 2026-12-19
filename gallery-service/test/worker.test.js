@@ -146,3 +146,29 @@ for (const kind of ['children','handwork','life']) {
   assert.deepEqual(del.calls.find(c=>c.path==='/git/trees').body.tree.map(x=>[x.path,x.sha]),[[`content/galleries/${id}.json`,null],[photo,null]]);
  });
 }
+
+test('portrait numbers are allocated atomically, preserved on edit and never taken from input',async()=>{
+ const portrait={...item,kind:'portrait',number:999};
+ assert.throws(()=>validate({...portrait,photos:[photo,photo,photo]}));
+ assert.throws(()=>validate({...portrait,source_url:'javascript:alert(1)'}));
+ for(const last of [0,17]){
+   const repo=new MockRepo();
+   if(last){
+     repo.snapshot=async()=>({head:'head',tree:'tree',files:[{path:'content/portrait-counter.json',sha:'counter'}]});
+     repo.item=async()=>({last});
+   }
+   const data=form(portrait);
+   data.set('paths',JSON.stringify([photo]));
+   data.append('images',new Blob([jpeg]));
+   await repo.save(data);
+   const changes=repo.calls.find(c=>c.path==='/git/trees').body.tree;
+   assert.equal(JSON.parse(changes.find(x=>x.path==='content/portrait-counter.json').content).last,last+1);
+   const saved=JSON.parse(changes.find(x=>x.path.endsWith(id+'.json')).content);
+   assert.equal(saved.number,last+1);
+   const edit=new MockRepo(saved);
+   await edit.save(form({...saved,number:99,title:'名前',source:'素材',source_url:'https://example.com'},'version'));
+   const updated=edit.calls.find(c=>c.path==='/git/trees').body.tree;
+   assert.equal(updated.length,1);
+   assert.equal(JSON.parse(updated[0].content).number,last+1);
+ }
+});
