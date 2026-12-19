@@ -2,7 +2,7 @@
   "id": "christmas-bell",
   "slug": "christmas-bell",
   "title": "クリスマスベル",
-  "version": 1,
+  "version": 2,
   "status": "制作確認済み",
   "method": "かぎ針編み",
   "category": "季節飾り",
@@ -14,7 +14,8 @@
   "techniques": [
     "輪の作り目",
     "細編み",
-    "増し目"
+    "増し目",
+    "引き抜き編み"
   ],
   "minutes": 30,
   "approximate": true,
@@ -85,5 +86,17 @@
       ]
     }
   ],
-  "finish": "綿を詰めず、底を開いたまま仕上げます。"
+  "finish": "最後は引き抜き編み。綿を入れず底を開けておく。糸端を内側に通して始末する。",
+  "color": "黄色",
+  "ai": true,
+  "note": "同じ編み図で2個制作。約30分は実測の目安です。",
+  "updated": "2026-12-19",
+  "history": [
+    {
+      "version": 2,
+      "date": "2026-12-19",
+      "change": "色と仕上げを追記",
+      "reason": "同じ編み図で2個制作。約30分は実測の目安です。"
+    }
+  ]
 }
