@@ -102,11 +102,70 @@ class StructuredDataTests(unittest.TestCase):
     def test_listing_and_admin_are_not_articles(self):
         for path in ["writing", "works", "gallery-admin", *["writing/" + s["slug"] for s in build.SERIES]]:
             file = self.out / path / "index.html"
-            if file.exists():
+            if path == 'writing/support-center-visits':
+                _, graph = self.read(path)
+                self.assertEqual(set(graph), {'CollectionPage'})
+            elif file.exists():
                 self.assertNotIn('type="application/ld+json"', file.read_text(encoding="utf-8"))
+
+    def test_pattern_steps_match_visible_instructions(self):
+        for p in build.load_patterns(build.CONTENT):
+            if not p.get('groups'):
+                continue
+            with self.subTest(pattern=p['slug']):
+                html, graph = self.read('patterns/' + p['slug'])
+                how = graph['HowTo']
+                self.assert_primary_entity(html, graph, how)
+                self.assertEqual(graph['BreadcrumbList']['itemListElement'][-1]['item'], how['url'])
+                self.assertEqual(how.get('genre'), p.get('method'))
+                self.assertEqual(how.get('keywords'), p.get('season'))
+                if not p.get('needles'):
+                    self.assertNotIn('tool', how)
+                if not p.get('galleryIds'):
+                    self.assertNotIn('image', how)
+                if 'image' in how:
+                    self.assertIn('property="og:image" content="' + how['image'] + '"', html)
+                for group, section in zip(p['groups'], how['step']):
+                    self.assertEqual(len(section['itemListElement']), len(group['steps']))
+                    for step, node in zip(group['steps'], section['itemListElement']):
+                        text = step.get('short', step['text'])
+                        self.assertIn(text, node['text'])
+                        self.assertIn(build.e(text), html)
+
+    def test_discovery_links(self):
+        visits, _ = self.read('writing/support-center-visits')
+        self.assertIn('福島市', visits)
+        self.assertIn('施設から探す', visits)
+        self.assertIn('リトミック', visits)
+        html, graph = self.read('writing/saniku-parent-day-christmas')
+        self.assertIn('/events/#christmas', html)
+        self.assertIn('support-center-visits/', graph['BreadcrumbList']['itemListElement'][1]['item'])
+        page = (self.out / 'events/index.html').read_text(encoding='utf-8')
+        self.assertIn('/patterns/christmas-bell/', page)
+        self.assertIn('/writing/saniku-parent-day-christmas/', page)
+        html, _ = self.read('writing/saniku-support-center')
+        self.assertIn('同じ施設の訪問記', html)
 
     def test_script_json_preserves_content_without_closing_script_tag(self):
         description = '</script><p>作品 & "写真"</p>'
         encoded = build.json_script_data({"description": description})
         self.assertNotIn("<", encoded)
         self.assertEqual(json.loads(encoded)["description"], description)
+
+    def test_events_only_link_matching_public_content(self):
+        from discovery import event_sections
+        article = dict(slug='event', title='親子工作', tags=['七夕'])
+        self.assertEqual(event_sections([article], [], str), ('', {}))
+        pattern = dict(slug='ornament', title='短冊', season='七夕', groups=[{}])
+        sections, links = event_sections([article], [pattern], str)
+        self.assertIn('id="tanabata"', sections)
+        self.assertNotIn('id="christmas"', sections)
+        self.assertEqual(set(links), {'writing/event/', 'patterns/ornament/'})
+        self.assertEqual(event_sections([article], [dict(pattern, groups=[])], str), ('', {}))
+
+    def test_visit_headings_and_manual_related_links(self):
+        for visit in build.series_entries(build.series_by_id['support-center-visits']):
+            html, graph = self.read('writing/' + visit['slug'])
+            self.assertEqual(graph['BlogPosting']['about']['name'], visit['activity'])
+            self.assertNotRegex(html, r'<h1>[^<]+</h1>(?:(?!<h2).)*?<h3')
+            self.assertEqual(html.count("gtag('config',"), 1)

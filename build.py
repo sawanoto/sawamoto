@@ -15,6 +15,8 @@ from xml.sax.saxutils import escape as xml_escape
 import markdown
 
 from gallery import render_galleries
+from patterns import load_patterns, render_patterns
+from discovery import VISITS, breadcrumb, event_sections, nearby_visits, visit_index
 from kigo import load_kigo
 from works_catalog import render_catalog, yen
 from game_history import render_games
@@ -99,6 +101,9 @@ def article_schema(item: dict, url: str) -> dict:
     image = item.get("hero_image") or next((x["src"] for x in item.get("gallery_images", [])), None) or item.get("thumbnail")
     if image:
         article["image"] = absolute_image(image)
+    if item.get("series_id") == VISITS:
+        article["about"] = {"@type": "Thing", "name": item["activity"]}
+        article["isPartOf"] = {"@type": "CollectionPage", "@id": ORIGIN + local(f"writing/{VISITS}/")}
     if item.get("legacy_work_slug"):
         article["about"] = work_schema(item, url)
     if item.get("featured_work"):
@@ -170,8 +175,19 @@ def page_schema(path: str, url: str, title: str, description: str, entity: dict 
             "description": SITE["profile_description"], "sameAs": profiles,
             "mainEntityOfPage": {"@id": url},
         }]
+    if path == f"writing/{VISITS}/":
+        page_data["@type"] = "CollectionPage"
+        return [page_data]
     if entity:
         page_data["mainEntity"] = {"@id": entity["@id"]}
+        if entity["@type"] in ("HowTo", "BlogPosting"):
+            parent, route = ("編み図", "patterns/") if path.startswith("patterns/") else ("文章・考察", "writing/")
+            if entity.get("isPartOf", {}).get("@type") == "CollectionPage":
+                parent, route = series_by_id[VISITS]["title"], f"writing/{VISITS}/"
+            crumbs = breadcrumb(url, entity.get("headline") or entity["name"], parent,
+                                ORIGIN + local(route), ORIGIN + local(""))
+            page_data["breadcrumb"] = {"@id": crumbs["@id"]}
+            return [page_data, entity, crumbs]
         return [page_data, entity]
     return []
 
@@ -271,6 +287,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
         ("Works", "作品", "works/"),
         ("Writing", "文章", "writing/"),
         ("Gallery", "ギャラリー", "gallery/handwork/"),
+        ("編み図", "編み図", "patterns/"),
     ]
     if BOOKS:
         nav.append(("Books", "本", "books/"))
@@ -278,6 +295,8 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
         f'<a href="{local(p)}" {"aria-current=\"page\"" if p == path else ""}>{ja if path == "" else en}</a>'
         for en, ja, p in nav
     )
+    pattern_assets = (f'<link rel="stylesheet" href="{local("assets/patterns.css")}">'
+                      f'<script defer src="{local("assets/patterns.js")}"></script>') if path.startswith("patterns/") else ""
     kigo_assets = (f'<link rel="stylesheet" href="{local("assets/kigo.css")}">'
                    f'<script src="{local("assets/kigo.js")}" defer></script>') if path == "" else ""
     timeline_script = ""
@@ -310,6 +329,8 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
     is_article = entity and entity["@type"] == "BlogPosting"
     og_type = "article" if is_article else "website"
     og_image = f'<meta property="og:image" content="{e(entity["image"])}">' if entity and entity.get("image") else ""
+    if og_image:
+        og_image += '<meta name="twitter:card" content="summary_large_image">'
     return f'''<!doctype html>
 <html lang="{LANGUAGE}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Google tag (gtag.js): config sends one page_view per document load. -->
@@ -326,7 +347,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{e(SITE['name'])}"><link rel="stylesheet" href="{local('assets/style.css')}?v={STYLE_VERSION}">
 <link rel="stylesheet" href="{local('assets/seasonal.css')}"><script src="{local('assets/seasonal.js')}" defer></script>
-{og_image}{structured}{event_assets}{works_assets}{f'<link rel="stylesheet" href="{local("assets/louvre-notes.css")}">' if path == "writing/louvre-viewing-notes/" else ""}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
+{og_image}{pattern_assets}{structured}{event_assets}{works_assets}{f'<link rel="stylesheet" href="{local("assets/louvre-notes.css")}">' if path == "writing/louvre-viewing-notes/" else ""}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
 <div class="brand-lockup"><a class="brand" href="{local('')}">{e(SITE['name'])}<small>{e(SITE['name_en'])}</small></a>{seasonal_mark}</div>
 <nav aria-label="メインナビゲーション">{nav_html}</nav>{language_switch}</header><main id="main">{body}</main>
 <footer class="footer"><span>{e(SITE['name'])} / {e(SITE['name_en'])}</span><a href="#main">上へ戻る ↑</a></footer></div></body></html>'''
@@ -735,17 +756,27 @@ def build() -> None:
         REDIRECTS[old_path] = {"target": f'writing/{item["slug"]}/', "anchors": {}, "label": "書き物"}
         write(old_path, "")
 
+    visits = series_entries(series_by_id[VISITS]) if VISITS in series_by_id else []
+    patterns = load_patterns(CONTENT)
+    sections, event_links = event_sections(sorted(WRITING, key=writing_sort_key, reverse=True), patterns, local)
+    event_nav = ''
+    if sections:
+        event_nav = f'<p><a href="{local("events/")}">季節の行事から探す →</a></p>'
+        event_body = (f'<div class="page-heading"><a class="back" href="{local("writing/")}">← 文章・考察</a>'
+                      '<h1>季節の行事</h1></div>' + sections)
+        write("events", page("季節の行事と編み図・記事", "季節の行事にまつわる編み図と親子の体験、日々の記録を行事別にまとめました。", "events/", event_body))
     writing_list = "".join(card(x, "writing") for x in sorted(WRITING, key=writing_sort_key, reverse=True)) if WRITING else '<p class="empty">公開する記事を準備中です。</p>'
     series_links = "".join(f'<li><a href="{local(f"writing/{series["slug"]}/")}"><strong>{e(series["title"])}</strong><span>{e(series["description"])}</span><span aria-hidden="true">→</span></a></li>' for series in SERIES if series_entries(series))
     series_html = f'<section class="writing-series"><h2>連載</h2><ul>{series_links}</ul></section>' if series_links else ""
     craft_note = f'<p><a href="{local("handcraft-shop/")}">構想ノート「澤本家 手しごと商店」 →</a></p>'
-    write("writing", page("Writing", "澤本優哉の文章と考察。", "writing/", f'<div class="page-heading"><p class="kicker">Writing</p><h1>文章・考察</h1><p>制作の記録や、日々考えたことを文章で残します。</p></div>{series_html}<div class="card-grid listing">{writing_list}</div>{craft_note}'))
+    write("writing", page("Writing", "澤本優哉の文章と考察。", "writing/", f'<div class="page-heading"><p class="kicker">Writing</p><h1>文章・考察</h1><p>制作の記録や、日々考えたことを文章で残します。</p></div>{event_nav}{series_html}<div class="card-grid listing">{writing_list}</div>{craft_note}'))
     for series in SERIES:
         entries = series_entries(series)
         if not entries:
             continue
+        index = visit_index(entries, local) if series["id"] == VISITS else ""
         rows = "".join(series_row(item, series) for item in entries)
-        series_body = f'<div class="page-heading"><a class="back" href="{local("writing/")}">← Writing</a><p class="kicker">Series</p><h1>{e(series["title"])}</h1><p>{e(series["description"])}</p></div><ol class="series-list">{rows}</ol>'
+        series_body = f'<div class="page-heading"><a class="back" href="{local("writing/")}">← Writing</a><p class="kicker">Series</p><h1>{e(series["title"])}</h1><p>{e(series["description"])}</p></div>{index}<ol class="series-list">{rows}</ol>'
         write(f'writing/{series["slug"]}', page(series["title"], series["description"], f'writing/{series["slug"]}/', series_body))
     # Only link both ways once the source visit and the project are published.
     visit_links = {item["id"]: [] for item in WRITING}
@@ -759,6 +790,9 @@ def build() -> None:
         if item.get("legacy_work_slug"):
             continue
         body = markdown.markdown(item["body"], extensions=["extra", "sane_lists"])
+        # Some visit manuscripts use only level-three headings below the page title.
+        if item.get("series_id") == VISITS and set(re.findall(r"<h([1-6])\b", body)) == {"3"}:
+            body = re.sub(r"<(/?)h3\b", r"<\1h2", body)
         if item.get("interactive_url"):
             if body.count("<!-- interactive-work -->") != 1:
                 raise ValueError(f"Place one interactive-work marker in: {item['slug']}")
@@ -778,14 +812,23 @@ def build() -> None:
         related_articles = related(item.get("article_ids", []) + visit_links[item["id"]], article_by_id, "writing")
         hero = f'<figure class="article-hero"><img src="{image_url(item["hero_image"])}" alt="{e(item.get("hero_image_alt", ""))}"><figcaption>{e(item.get("hero_caption", ""))}</figcaption></figure>' if item.get("hero_image") else ""
         related_html = f'<aside class="related"><h2>関連する記事・作品</h2>{related_articles}{related_works}</aside>' if related_articles or related_works else ""
+        related_html += nearby_visits(item, visits, local)
+        related_html += event_links.get(f'writing/{item["slug"]}/', '')
         series = series_by_id.get(item.get("series_id"))
         back_path = f'writing/{series["slug"]}/' if series else 'writing/'
         back_label = series["title"] if series else 'Writing'
         visit_facts = f'<dl class="work-facts visit-facts"><div><dt>訪問日</dt><dd>{e(item["visit_date"])}</dd></div><div><dt>場所</dt><dd>{e(item["center"])}</dd></div><div><dt>活動</dt><dd>{e(item["activity"])}</dd></div></dl>' if series and all(item.get(x) for x in ("visit_date", "center", "activity")) else ""
         detail = f'<div class="detail-heading"><a class="back" href="{local(back_path)}">← {e(back_label)}</a><p class="meta">{published}{updated} · {e(item.get("category", ""))} · {e(item.get("period", ""))}</p><h1>{e(item["title"])}</h1>{author}<p class="lead">{e(item.get("summary", ""))}</p><ul class="chips">{tags}</ul></div>{hero}{visit_facts}<article class="prose">{body}</article>{related_html}'
         path = f'writing/{item["slug"]}/'
-        write(path.rstrip("/"), page(item.get("seo_title", item["title"]),
-                                     item.get("meta_description", item.get("summary", "")),
+        search_title = item.get("seo_title") or item["title"]
+        description = item.get("meta_description") or item.get("summary", "")
+        if item.get("series_id") == VISITS:
+            center = item["center"].split("（")[0]
+            if not item.get("seo_title") and "センター" not in search_title and center not in search_title:
+                search_title += "｜" + center
+            if not item.get("meta_description") and center not in description and "センター" not in description:
+                description = f'{center}の訪問記。' + description
+        write(path.rstrip("/"), page(search_title, description,
                                      path, detail, entity=article_schema(item, ORIGIN + local(path))))
 
     write("reading", page("読書遍歴", "読んできた本と、そのときの感想。年代別・ジャンル別に振り返る読書の記録。", "reading/", reading_page()))
@@ -804,7 +847,8 @@ def build() -> None:
     write("timeline", page("History", "人生の節目や経験をたどる人生年表。アニメ・映画・読書・ゲームはカテゴリー別に閲覧できます。", "timeline/", render_timeline(unified, local, e, external, image_url)))
     write_migration_artifacts(OUT / "timeline", unified)
 
-    render_galleries(CONTENT, write, page, local, e, external, digital_galleries)
+    backlinks = render_patterns(CONTENT, write, page, local, ORIGIN, patterns=patterns, event_links=event_links)
+    render_galleries(CONTENT, write, page, local, e, external, digital_galleries, backlinks)
 
     # Use published, indexable pages actually written to dist.
     article_dates = {}

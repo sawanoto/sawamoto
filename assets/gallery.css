@@ -5,3 +5,14 @@
 .gallery-filters{display:flex;flex-wrap:wrap;gap:.5rem}.gallery-filters[hidden],.gallery-category[hidden]{display:none!important}.gallery-filters button{font:inherit;font-size:.88rem;min-height:44px;padding:.4rem 1rem;border:1px solid var(--line);border-radius:2rem;background:transparent;color:var(--ink);cursor:pointer}.gallery-filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}.gallery-filters button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .gallery-card[hidden],.physical-empty[hidden]{display:none!important}.gallery-kind{font-size:.75rem;color:var(--muted);margin:.5rem 0}
+
+#portrait-gallery .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.portrait .gallery-photos{gap:0;scrollbar-width:none;overscroll-behavior-x:contain}
+.portrait .gallery-photo{min-width:0}
+.portrait img{display:block}
+.portrait-controls:not([hidden]){display:flex;justify-content:center}
+.portrait-controls button{background:none;border:0;color:var(--accent);font-size:1.5rem;cursor:pointer;width:44px;height:44px}
+.portrait-controls button[aria-pressed]{font-size:.65rem}
+.portrait-controls button[aria-pressed=false]{opacity:.3}
+.portrait-meta{margin-top:.5rem;font-size:.85rem;color:var(--muted)}
+.portrait h2{overflow-wrap:anywhere}

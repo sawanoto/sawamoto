@@ -1,3 +1,4 @@
+import { endpoint, submit } from './external.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -28,18 +29,26 @@ export async function authorize(request, env) {
     const token = request.headers.get('Cf-Access-Jwt-Assertion');
     if (!token) fail('本人認証が必要です。', 401);
     const {payload} = await jwtVerify(token, keys.get(issuer), {issuer, audience:env.ACCESS_AUD, algorithms:['RS256']});
+    if (new URL(request.url).pathname===endpoint) {
+      if (!env.SUBMISSION_CLIENT_ID?.trim()) fail('外部投稿は無効です。',503);
+      if (!payload.exp || payload.type!=='app' || payload.sub!=='' || payload.common_name!==env.SUBMISSION_CLIENT_ID)
+        fail('外部投稿の権限がありません。',403);
+      return;
+    }
     if (!payload.exp || !payload.sub || payload.email !== env.OWNER_EMAIL) fail('本人のみ利用できます。', 403);
   } catch (error) {
-    if (error.status === 403) throw error;
+    if (error.status === 403 || error.status === 503) throw error;
     fail('本人認証が必要です。再ログインしてください。', 401);
   }
 }
 
 export function validate(input) {
-  if (!input || !uuid.test(input.id) || !['children','handwork','life'].includes(input.kind)) fail('作品の種類またはIDが不正です。');
+  if (!input || !uuid.test(input.id) || !['children','handwork','life','portrait'].includes(input.kind)) fail('作品の種類またはIDが不正です。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !Number.isFinite(Date.parse(input.date)) || new Date(input.date).toISOString().slice(0,10) !== input.date) fail(input.kind === 'life' ? '撮影日を確認してください。' : '制作日を確認してください。');
   const item = {id:input.id, kind:input.kind, date:input.date};
-  for (const field of fields) {
+  const portrait = input.kind === 'portrait';
+  if (portrait && input.photos?.length > 2) fail('似顔絵と元写真は各1枚までです。');
+  for (const field of portrait ? ['title','description','source','source_url'] : fields) {
     const value = input[field] ?? '';
     if (typeof value !== 'string' || value.length > (field === 'description' ? 2000 : 500)) fail('入力が長すぎるか形式が不正です。');
     item[field] = value.trim();
@@ -126,6 +135,24 @@ export class Repository {
     if (uploads.length !== paths.length || uploads.length > 12 || new Set(paths).size !== paths.length) fail('画像の枚数が不正です。');
     const allowed = new Set(oldItem?.photos || []);
     const changes = [];
+    if (!remove && item.kind === 'portrait') {
+      // The counter and the work share one non-force commit, including on concurrent submissions.
+      if (oldItem?.kind === 'portrait') {
+        item.number = oldItem.number;
+      } else {
+        const counterPath = 'content/portrait-counter.json';
+        const file = snapshot.files.find(x=>x.path===counterPath);
+        const last = file ? (await this.item(file)).last : 0;
+        if (!Number.isSafeInteger(last) || last < 0) fail('通し番号を確認してください。',502);
+        item.number = last + 1;
+        changes.push({path:counterPath,mode:'100644',type:'blob',content:JSON.stringify({last:item.number})+'\n'});
+      }
+    }
+    if (!remove && oldItem?.kind === 'portrait') {
+      for (const photo of oldItem.photos) {
+        if (!item.photos.includes(photo)) changes.push({path:photo,mode:'100644',type:'blob',sha:null});
+      }
+    }
     for (let i=0;i<uploads.length;i++) {
       const photo = paths[i], file = uploads[i];
       if (!imagePath.test(photo) || snapshot.files.some(x=>x.path===photo) || !item.photos.includes(photo) || !(file instanceof Blob) || file.size > 1500000) fail('画像形式・容量・保存先を確認してください。');
@@ -142,7 +169,7 @@ export class Repository {
     const tree = await this.api('/git/trees','POST',{base_tree:snapshot.tree,tree:changes});
     const commit = await this.api('/git/commits','POST',{message:`gallery: ${remove?'delete':'save'} ${item.id}`,tree:tree.sha,parents:[snapshot.head]});
     await this.api(`/git/refs/heads/${this.env.BRANCH}`,'PATCH',{sha:commit.sha,force:false});
-    return {commit:commit.sha};
+    return {commit:commit.sha,...(item.number ? {number:item.number} : {})};
   }
 }
 
@@ -152,13 +179,25 @@ export default {
     try {
       await authorize(request, env);
       const url = new URL(request.url);
-      if (request.method !== 'GET' && (request.headers.get('Origin') !== url.origin || request.headers.get('X-Gallery-Request') !== '1')) fail('投稿元を確認できません。',403);
+      if (url.pathname!==endpoint && request.method !== 'GET' && (request.headers.get('Origin') !== url.origin || request.headers.get('X-Gallery-Request') !== '1')) fail('投稿元を確認できません。',403);
       const repo = new Repository(env);
-      if (url.pathname === '/api/items' && request.method === 'GET') {
+      if (url.pathname===endpoint) response=json(await submit(request,repo,env.IMAGES,validate),201);
+      else if (url.pathname === '/api/items' && request.method === 'GET') {
         const snapshot=await repo.snapshot();
         const files=snapshot.files.filter(x=>/^content\/galleries\/[0-9a-f-]{36}\.json$/.test(x.path));
-        const items=[]; for (const file of files) items.push({...await repo.item(file),version:file.sha});
-        response=json(items.sort((a,b)=>b.date.localeCompare(a.date)));
+        // Leave room for Access and tree lookups under the 50-subrequest limit.
+        const offset=Number(url.searchParams.get('offset'));
+        if (!Number.isSafeInteger(offset) || offset<0) fail('一覧の開始位置が不正です。');
+        if (url.searchParams.has('head') && url.searchParams.get('head')!==snapshot.head)
+          fail('一覧が更新されました。一覧を読み直してください。',409);
+        const page=files.slice(offset,offset+40);
+        const items=[];
+        for (const file of page) items.push({...await repo.item(file),version:file.sha});
+        const next=offset+page.length;
+        if (!url.searchParams.has('offset') && next<files.length) fail('画面を再読み込みしてください。',409);
+        response=json(url.searchParams.has('offset')
+          ? {items,next:next<files.length ? next : null,head:snapshot.head}
+          : items.sort((a,b)=>b.date.localeCompare(a.date)));
       } else if (url.pathname === '/api/items' && request.method === 'POST') {
         if (Number(request.headers.get('Content-Length') || 0) > 20000000) fail('写真の容量が大きすぎます。');
         const data=await request.arrayBuffer();

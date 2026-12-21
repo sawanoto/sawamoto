@@ -1,6 +1,7 @@
 {
   "name": "sawamoto-gallery",
   "main": "worker.js",
+  "images": { "binding": "IMAGES" },
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
   "preview_urls": false,

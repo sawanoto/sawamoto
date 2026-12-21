@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const form = $('#editor'), controls = $('#controls'), status = $('#status');
-const fields = ['kind','date','title','place','materials','description','article_url','sale_url'];
+const fields = ['kind','date','title','place','materials','description','article_url','sale_url','source','source_url'];
 let current, images = [], items = [], busy = false;
 const say = (message, error=false) => {status.textContent=message;status.classList.toggle('error',error);};
 const today = () => {const date=new Date();return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;};
@@ -16,8 +16,17 @@ async function api(path, options={}) {
 }
 async function load() {
   try {
-    items=await api('/api/items'); const list=$('#items');list.replaceChildren();
-    for(const item of items){const button=document.createElement('button');button.type='button';button.textContent=`${item.date} · ${{children:'子どもの作品',handwork:'大人の作品',life:'生活'}[item.kind]} · ${item.title||'無題'} (${item.photos.length}枚)`;button.onclick=()=>edit(item);list.append(button);}
+    const loaded=[];
+    let path='/api/items?offset=0';
+    while(path){
+      const page=await api(path);
+      if(Array.isArray(page)){loaded.push(...page);break;}
+      loaded.push(...page.items);
+      path=page.next===null ? null : '/api/items?'+new URLSearchParams({offset:page.next,head:page.head});
+    }
+    items=loaded.sort((a,b)=>b.date.localeCompare(a.date));
+    const list=$('#items');list.replaceChildren();
+    for(const item of items){const button=document.createElement('button');button.type='button';button.textContent=`${item.date} · ${{children:'子どもの作品',handwork:'大人の作品',life:'生活',portrait:'1分似顔絵'}[item.kind]} · ${item.title||(item.number ? 'No. '+item.number : '無題')} (${item.photos.length}枚)`;button.onclick=()=>edit(item);list.append(button);}
     controls.disabled=false; say('写真を選んで投稿できます。');
   } catch(error){say(error.message,true);}
 }
@@ -25,14 +34,37 @@ function edit(item) {
   if(busy)return;
   if(images.some(x=>x.blob) && !confirm('選択中の写真を破棄して編集しますか？'))return;
   reset(); current={...item};for(const field of fields)form.elements[field].value=item[field]||'';
-  updateKind(); images=item.photos.map(path=>({path,url:`https://sawanoto.github.io/sawamoto/${path}`}));
-  $('#delete').hidden=false;$('#submit').textContent='変更を保存';preview();window.scrollTo({top:0,behavior:'smooth'});
+  images=item.photos.map(path=>({path,url:`https://sawanoto.github.io/sawamoto/${path}`}));
+  updateKind(); $('#delete').hidden=false;$('#submit').textContent='変更を保存';preview();window.scrollTo({top:0,behavior:'smooth'});
 }
-function updateKind(){$('#date-label').textContent=form.elements.kind.value==='life'?'撮影日':'制作日';document.querySelectorAll('[data-kind]').forEach(label=>{label.hidden=label.dataset.kind!==form.elements.kind.value;});}
+const isPortrait = () => form.elements.kind.value==='portrait';
+function updateKind(){
+  const portrait=isPortrait();
+  $('#ordinary').hidden=portrait;
+  $('#title-label').textContent=portrait?'人物名':'作品名';
+  $('#date-label').textContent=form.elements.kind.value==='life'?'撮影日':'制作日';
+  document.querySelectorAll('[data-kind]').forEach(label=>{label.hidden=label.dataset.kind!==form.elements.kind.value;});
+  for(const name of ['source','source_url','article_url','sale_url']){
+    const input=form.elements[name];
+    input.disabled=input.parentElement.hidden=name.startsWith('source')!==portrait;
+  }
+  for(const option of form.elements.kind.options){
+    option.disabled=images.length>0 && (option.value==='portrait')!==portrait;
+  }
+}
 form.elements.kind.onchange=updateKind;
+function discard(image){
+  if(image?.blob) URL.revokeObjectURL(image.url);
+}
+$('#clear-reference').onclick=()=>{discard(images.pop());preview();};
+$('#drawing').onchange=choose;
+$('#reference').onchange=choose;
 function preview(){
+  updateKind();
+  $('#reference').disabled=!images.length;
+  $('#clear-reference').hidden=images.length!==2;
   const list=$('#preview');list.replaceChildren();
-  images.forEach(image=>{const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=image.url;img.alt='公開する作品写真';caption.textContent=image.blob?`${Math.round(image.blob.size/1024)} KB · 圧縮済み`:'登録済み';figure.append(img,caption);list.append(figure);});
+  images.forEach((image,index)=>{const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=image.url;img.alt='公開する作品写真';caption.textContent=image.blob?`${Math.round(image.blob.size/1024)} KB · 圧縮済み`:'登録済み';if(isPortrait()) caption.prepend(index?'元写真 · ':'似顔絵 · ');figure.append(img,caption);list.append(figure);});
 }
 export async function compress(file) {
   if(file.size>40000000)throw new Error('元写真は40MB以下で選択してください。');
@@ -50,9 +82,16 @@ export async function compress(file) {
 async function choose(event) {
   if(busy)return;
   const files=[...event.target.files];event.target.value='';
-  if(files.length+images.length>12){say('1作品につき写真は12枚までです。',true);return;}
+  if(!files.length)return;
+  if(!isPortrait() && files.length+images.length>12){say('1作品につき写真は12枚までです。',true);return;}
   setBusy(true);say('写真を圧縮しています…');
-  try{for(const file of files){const blob=await compress(file);images.push({path:`assets/images/galleries/${crypto.randomUUID()}.jpg`,blob,url:URL.createObjectURL(blob)});}say('プレビューを確認して投稿してください。位置情報は削除済みです。');}
+  try{for(const file of files){const blob=await compress(file);const image={path:`assets/images/galleries/${crypto.randomUUID()}.jpg`,blob,url:URL.createObjectURL(blob)};
+    if(isPortrait()){
+      const index=event.target.id==='drawing'?0:1;
+      discard(images[index]);
+      images[index]=image;
+    }else images.push(image);
+  }say('プレビューを確認して投稿してください。位置情報は削除済みです。');}
   catch(error){say(error.message,true);}finally{preview();setBusy(false);}
 }
 function setBusy(value){busy=value;controls.disabled=value;$('#reload').disabled=value;form.setAttribute('aria-busy',String(value));}
@@ -60,7 +99,7 @@ async function save(remove=false){
   if(busy)return;
   if(!images.length){say('写真を1枚以上選んでください。',true);return;}
   if(remove && !confirm('作品と写真を公開ギャラリーから削除します。Git履歴には残ります。削除しますか？'))return;
-  const item={id:current.id,photos:images.map(x=>x.path)};for(const field of fields)item[field]=form.elements[field].value;
+  const item={id:current.id,photos:images.map(x=>x.path)};for(const field of fields)if(!form.elements[field].disabled)item[field]=form.elements[field].value;
   const data=new FormData();data.set('item',JSON.stringify(item));data.set('version',current.version||'');
   const added=remove?[]:images.filter(x=>x.blob);data.set('paths',JSON.stringify(added.map(x=>x.path)));added.forEach(x=>data.append('images',x.blob,'photo.jpg'));if(remove)data.set('remove','1');
   setBusy(true);say('GitHubに保存しています。この画面を閉じずにお待ちください…');

@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - gallery.py
+      - patterns.py
+      - assets/patterns.*
+      - content/patterns/**
+      - tests/patterns.browser.cjs
       - gallery-service/**
       - assets/gallery.*
       - build.py
@@ -37,3 +41,4 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/gallery.browser.cjs
+      - run: node tests/patterns.browser.cjs

@@ -1,0 +1,104 @@
+{
+  "id": "christmas-bell",
+  "slug": "christmas-bell",
+  "title": "クリスマスベル",
+  "version": 2,
+  "status": "制作確認済み",
+  "method": "かぎ針編み",
+  "category": "季節飾り",
+  "season": "クリスマス",
+  "tags": [
+    "冬",
+    "ベル"
+  ],
+  "techniques": [
+    "輪の作り目",
+    "細編み",
+    "増し目",
+    "引き抜き編み"
+  ],
+  "minutes": 30,
+  "approximate": true,
+  "groups": [
+    {
+      "name": "本体（細編みで螺旋状に編む）",
+      "steps": [
+        {
+          "id": "r1",
+          "row": "1",
+          "text": "輪の作り目に細編み6目",
+          "stitches": 6,
+          "short": "輪の作り目・細編み"
+        },
+        {
+          "id": "r2",
+          "row": "2",
+          "text": "増し目×6",
+          "stitches": 12
+        },
+        {
+          "id": "r3",
+          "row": "3",
+          "text": "増減なし",
+          "stitches": 12
+        },
+        {
+          "id": "r4",
+          "row": "4",
+          "text": "（細編み3・増し目）×3",
+          "stitches": 15
+        },
+        {
+          "id": "r5",
+          "row": "5",
+          "text": "増減なし",
+          "stitches": 15
+        },
+        {
+          "id": "r6",
+          "row": "6",
+          "text": "（細編み4・増し目）×3",
+          "stitches": 18
+        },
+        {
+          "id": "r7",
+          "row": "7",
+          "text": "増減なし",
+          "stitches": 18
+        },
+        {
+          "id": "r8",
+          "row": "8",
+          "text": "（細編み2・増し目）×6",
+          "stitches": 24
+        },
+        {
+          "id": "r9",
+          "row": "9",
+          "text": "（細編み3・増し目）×6",
+          "stitches": 30
+        },
+        {
+          "id": "r10",
+          "row": "10",
+          "text": "増減なし",
+          "stitches": 30
+        }
+      ]
+    }
+  ],
+  "finish": "最後は引き抜き編み。綿を入れず底を開けておく。糸端を内側に通して始末する。",
+  "color": "黄色",
+  "ai": true,
+  "note": "同じ編み図で2個制作。約30分は実測の目安です。",
+  "updated": "2026-12-19",
+  "history": [
+    {
+      "version": 2,
+      "date": "2026-12-19",
+      "change": "色と仕上げを追記",
+      "reason": "同じ編み図で2個制作。約30分は実測の目安です。"
+    }
+  ],
+  "shortFinish": "引き抜いて終える。綿なし、底は開けたまま。"
+}
