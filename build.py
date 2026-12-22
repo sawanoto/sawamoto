@@ -276,6 +276,9 @@ def related(ids: list[str], collection: dict, section: str) -> str:
 
 def page(title: str, description: str, path: str, body: str, *, indexable: bool = True, entity: dict | None = None) -> str:
     full_title = f"{title} | {SITE['name']}" if title else f"{SITE['name']} / {SITE['name_en']}"
+    event_assets = (f'<link rel="stylesheet" href="{local("assets/event-paper.css")}">'
+                    f'<script defer src="{local("assets/event-paper.js")}"></script>'
+                    if path == "writing/christmas-tea-party-2026/" else "")
     url = ORIGIN + local(path)
     nav = [
         ("Home", "ホーム", ""),
@@ -344,7 +347,7 @@ def page(title: str, description: str, path: str, body: str, *, indexable: bool 
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{e(SITE['name'])}"><link rel="stylesheet" href="{local('assets/style.css')}?v={STYLE_VERSION}">
 <link rel="stylesheet" href="{local('assets/seasonal.css')}"><script src="{local('assets/seasonal.js')}" defer></script>
-{og_image}{pattern_assets}{structured}{works_assets}{f'<link rel="stylesheet" href="{local("assets/louvre-notes.css")}">' if path == "writing/louvre-viewing-notes/" else ""}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
+{og_image}{pattern_assets}{structured}{event_assets}{works_assets}{f'<link rel="stylesheet" href="{local("assets/louvre-notes.css")}">' if path == "writing/louvre-viewing-notes/" else ""}{language_assets}{kigo_assets}{timeline_script}{reading_assets}{life_assets}{f'<link rel="stylesheet" href="{local("assets/daily-schedule.css")}">' if path == "writing/childcare-daily-schedule/" else ""}{f'<link rel="stylesheet" href="{local("assets/handcraft-shop.css")}">' if path == "handcraft-shop/" else ""}</head><body><a class="skip" href="#main">本文へ移動</a><div class="shell"><header class="header">
 <div class="brand-lockup"><a class="brand" href="{local('')}">{e(SITE['name'])}<small>{e(SITE['name_en'])}</small></a>{seasonal_mark}</div>
 <nav aria-label="メインナビゲーション">{nav_html}</nav>{language_switch}</header><main id="main">{body}</main>
 <footer class="footer"><span>{e(SITE['name'])} / {e(SITE['name_en'])}</span><a href="#main">上へ戻る ↑</a></footer></div></body></html>'''
@@ -775,6 +778,14 @@ def build() -> None:
         rows = "".join(series_row(item, series) for item in entries)
         series_body = f'<div class="page-heading"><a class="back" href="{local("writing/")}">← Writing</a><p class="kicker">Series</p><h1>{e(series["title"])}</h1><p>{e(series["description"])}</p></div>{index}<ol class="series-list">{rows}</ol>'
         write(f'writing/{series["slug"]}', page(series["title"], series["description"], f'writing/{series["slug"]}/', series_body))
+    # Only link both ways once the source visit and the project are published.
+    visit_links = {item["id"]: [] for item in WRITING}
+    for project in WRITING:
+        for visit_id in project.get("inspired_by_visits", []):
+            if visit_id in article_by_id:
+                visit_links[project["id"]].append(visit_id)
+                visit_links[visit_id].append(project["id"])
+
     for item in WRITING:
         if item.get("legacy_work_slug"):
             continue
@@ -798,7 +809,7 @@ def build() -> None:
         updated = f' · 更新 <time datetime="{e(item["updated"])}">{e(item["updated"])}</time>' if item.get("updated") else ""
         author = f'<p class="meta">著者 <a rel="author" href="{local(ABOUT_PATH)}">{e(SITE["name"])}</a></p>'
         related_works = related(item.get("work_ids", []), work_by_id, "works")
-        related_articles = related(item.get("article_ids", []), article_by_id, "writing")
+        related_articles = related(item.get("article_ids", []) + visit_links[item["id"]], article_by_id, "writing")
         hero = f'<figure class="article-hero"><img src="{image_url(item["hero_image"])}" alt="{e(item.get("hero_image_alt", ""))}"><figcaption>{e(item.get("hero_caption", ""))}</figcaption></figure>' if item.get("hero_image") else ""
         related_html = f'<aside class="related"><h2>関連する記事・作品</h2>{related_articles}{related_works}</aside>' if related_articles or related_works else ""
         related_html += nearby_visits(item, visits, local)

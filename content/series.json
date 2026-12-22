@@ -18,5 +18,12 @@
     "title": "映画鑑賞記",
     "description": "映画を観ながら気づいたことや、そこから考えたことを記録します。",
     "category": "映画鑑賞記"
+  },
+  {
+    "id": "virtual-events",
+    "slug": "virtual-events",
+    "title": "仮想催事",
+    "description": "いつか開催するかもしれない催事を企画し、招待状や装飾、料理、遊び、進行を考える過程と制作物を残していく。",
+    "category": "仮想催事"
   }
 ]
