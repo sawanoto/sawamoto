@@ -1,5 +1,5 @@
 ---
-{"id":"hajimari-museum","slug":"hajimari-museum","title":"はじまりの美術館を訪ねて ― 描いてみなければ分からないこと","published":"2026-12-23","visit_date":"2026-12-23","period":"2026年12月23日訪問","category":"エッセイ","author":"澤本優哉","tags":["猪苗代町","美術館","建築","芸術","創作","子育て","はじまりの美術館"],"summary":"猪苗代町のはじまりの美術館で、10年分の絵日記をめくった。私も似顔絵やスケッチを何年も続けたら、果たしてどのようなものが生まれるのだろう。","work_ids":[],"article_ids":["sketches-of-sound-and-movement","lifesketch-jomon-room"]}
+{"id":"hajimari-museum","slug":"hajimari-museum","title":"はじまりの美術館を訪ねて ― 描いてみなければ分からないこと","published":"2026-12-23","visit_date":"2026-12-23","period":"2026年12月23日訪問","category":"エッセイ","author":"澤本優哉","tags":["猪苗代町","美術館","建築","芸術","創作","子育て","はじまりの美術館"],"summary":"猪苗代町のはじまりの美術館で、10年分の絵日記をめくった。私も似顔絵やスケッチを何年も続けたら、果たしてどのようなものが生まれるのだろう。","work_ids":[],"article_ids":["sketches-of-sound-and-movement","lifesketch-jomon-room","hotel-listel-inawashiro"]}
 ---
 
 2026年12月23日、家族旅行の途中で、福島県耶麻郡猪苗代町にある「[はじまりの美術館](https://hajimari-ac.com/learn/concept.php)」を訪れた。
