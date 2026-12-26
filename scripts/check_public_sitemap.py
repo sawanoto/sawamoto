@@ -48,6 +48,9 @@ def check(digest):
         url and url.startswith(HOME) for url in urls
     ):
         raise ValueError("Invalid public sitemap")
+    text_sitemap = fetch(HOME + "sitemap.txt", {"text/plain"}).decode("utf-8")
+    if text_sitemap != "".join(url + "\n" for url in urls):
+        raise ValueError("Public text sitemap differs from XML sitemap")
     if "Sitemap: " + sitemap not in fetch(HOME + "robots.txt", {"text/plain"}).decode().splitlines():
         raise ValueError("Wrong project sitemap directive")
     robots = RobotFileParser(SITE + "/robots.txt")

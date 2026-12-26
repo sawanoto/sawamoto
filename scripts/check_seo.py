@@ -92,6 +92,8 @@ def check():
     assert sitemap.tag == NS + "urlset", "Invalid sitemap namespace"
     urls = [entry.findtext(NS + "loc") for entry in sitemap.findall(NS + "url")]
     assert len(urls) == len(set(urls)), "Duplicate sitemap URL"
+    text_sitemap = (ROOT / "sitemap.txt").read_text(encoding="utf-8")
+    assert text_sitemap == "".join(url + "\n" for url in urls), "Text sitemap differs from XML sitemap"
     assert SITE + BASE in urls, "Home missing from sitemap"
     assert SITE + BASE + "gallery-admin/" not in urls, "Admin guide in sitemap"
 
