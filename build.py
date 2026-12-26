@@ -856,6 +856,9 @@ def build() -> None:
         paths.append("" if folder == "." else f"{folder}/")
     urls = "".join(f'<url><loc>{xml_escape(ORIGIN + local(x))}</loc>' + (f'<lastmod>{article_dates[x]}</lastmod>' if x in article_dates else '') + '</url>' for x in paths)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
+    # Google Search Console supports UTF-8 text sitemaps as an alternate format.
+    # Derive both formats from the exact same indexable pages; do not change the XML sitemap.
+    (OUT / "sitemap.txt").write_text("".join(ORIGIN + local(x) + "\n" for x in paths), encoding="utf-8")
     (OUT / "robots.txt").write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN + local("sitemap.xml")}\n', encoding="utf-8")
 
 

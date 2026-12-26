@@ -6,6 +6,12 @@
 
 Google Search Console では `https://sawanoto.github.io/sawamoto/` の URL プレフィックス プロパティを選び、サイトマップに `https://sawanoto.github.io/sawamoto/sitemap.xml` を送信します。以前の送信が「取得できませんでした」のままなら、詳細画面で最終取得日時とエラーを確認し、現行の URL を再送信してください。代表的な記事は URL 検査のライブテストで、クロール可・ページ取得成功・canonical を確認します。送信はクロールや登録を保証しません。
 
+### XML の取得ステータスが失敗したままの場合
+
+2026年12月26日、公開 XML は HTTP 200 で正常に解析でき、114件の URL が含まれていました。Search Console の公開 URL テストでもページ取得が成功し、クロール可能でしたが、サイトマップのレポートでは取得失敗が継続していました。原因は未確定です。
+
+比較用として、同じ公開対象 URL を1行1件の UTF-8 テキストにした [sitemap.txt](https://sawanoto.github.io/sawamoto/sitemap.txt) をビルドで生成します。Google の[テキストサイトマップの仕様](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=ja#text)に従い、XML は従来どおり残します。本番反映後にテキスト版の HTTP 200 と XML と同じ URL 集合を確認してから、Search Console の同じ URL プレフィックスプロパティで `sitemap.txt` を追加送信してください。XML の削除やサイト構造の変更は不要です。テキスト版の受理も検索結果への登録を保証しません。
+
 Google が参照するホスト直下の [robots.txt](https://sawanoto.github.io/robots.txt) は、ユーザーサイトの [sawanoto/sawanoto.github.io](https://github.com/sawanoto/sawanoto.github.io) で管理しています。同じホストの全プロジェクトのクロールを許可し、澤本公式サイトのサイトマップを案内します。`/sawamoto/robots.txt` は直接取得できますが、Google のクロール規則はホスト直下のファイルが決めます。
 
 ## 人物情報と構造化データ
