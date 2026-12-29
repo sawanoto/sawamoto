@@ -21,7 +21,7 @@ class RoadMarkersTest(unittest.TestCase):
         located = sum(bool(row["coords"]) for row in self.rows)
         self.assertEqual(html.count("data-position="), located)
         self.assertEqual(html.count("maps/search"), located)
-        self.assertRegex(r'class="unknown">\s*<summary>瀬上町', html)
+        self.assertRegex(html, r'class="unknown">\s*<summary>瀬上町')
 
     def test_visit(self):
         visit = {"date": "2027-01-02", "note": "感想", "photos": [{"path": "assets/a.jpg", "alt": "石柱"}]}
