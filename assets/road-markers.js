@@ -2,6 +2,7 @@
   const box = document.getElementById('road-map');
   const rows = document.querySelectorAll('#roads details[data-position]');
   const error = document.getElementById('road-error');
+  const routes = window.initTours?.();
   if (!window.L || !rows.length) {
     error.hidden = false;
     return;
@@ -37,4 +38,12 @@
     row.querySelector(".road-info").after(locate);
   }
   map.fitBounds(bounds, {padding: [24, 24], maxZoom: 16});
+  let overlay;
+  routes?.addEventListener("tour", ({detail}) => {
+    overlay?.remove();
+    if (!detail) return;
+    overlay = L.polyline(detail, {color: "#a43718", weight: 5}).addTo(map);
+    map.fitBounds(overlay.getBounds(), {padding: [28, 28]});
+    box.scrollIntoView({block: "center"});
+  });
 })();
