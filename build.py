@@ -811,7 +811,11 @@ def build() -> None:
         back_path = f'writing/{series["slug"]}/' if series else 'writing/'
         back_label = series["title"] if series else 'Writing'
         visit_facts = f'<dl class="work-facts visit-facts"><div><dt>訪問日</dt><dd>{e(item["visit_date"])}</dd></div><div><dt>場所</dt><dd>{e(item["center"])}</dd></div><div><dt>活動</dt><dd>{e(item["activity"])}</dd></div></dl>' if series and all(item.get(x) for x in ("visit_date", "center", "activity")) else ""
-        detail = f'<div class="detail-heading"><a class="back" href="{local(back_path)}">← {e(back_label)}</a><p class="meta">{published}{updated} · {e(item.get("category", ""))} · {e(item.get("period", ""))}</p><h1>{e(item["title"])}</h1>{author}<p class="lead">{e(item.get("summary", ""))}</p><ul class="chips">{tags}</ul></div>{hero}{visit_facts}<article class="prose">{body}</article>{related_html}'
+        intro = f'{author}<p class="lead">{e(item.get("summary", ""))}</p><ul class="chips">{tags}</ul>'
+        if item["slug"] == "fukushima-road-markers":
+            intro = ""
+            related_html += author
+        detail = f'<div class="detail-heading"><a class="back" href="{local(back_path)}">← {e(back_label)}</a><p class="meta">{published}{updated} · {e(item.get("category", ""))} · {e(item.get("period", ""))}</p><h1>{e(item["title"])}</h1>{intro}</div>{hero}{visit_facts}<article class="prose">{body}</article>{related_html}'
         path = f'writing/{item["slug"]}/'
         search_title = item.get("seo_title") or item["title"]
         description = item.get("meta_description") or item.get("summary", "")
