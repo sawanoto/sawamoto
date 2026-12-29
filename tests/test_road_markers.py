@@ -17,7 +17,7 @@ class RoadMarkersTest(unittest.TestCase):
     def test_map(self):
         html = self.render()
         self.assertIn("0 / 25 地点（0%）", html)
-        self.assertEqual(html.count("<details"), 27)
+        self.assertEqual(html.count('class="road-info"'), 27)
         located = sum(bool(row["coords"]) for row in self.rows)
         self.assertEqual(html.count("data-position="), located)
         self.assertEqual(html.count("maps/search"), located)
