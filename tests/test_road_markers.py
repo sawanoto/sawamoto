@@ -1,0 +1,33 @@
+import json
+from pathlib import Path
+import unittest
+
+from road_markers import render_markers
+
+
+class RoadMarkersTest(unittest.TestCase):
+    def setUp(self):
+        self.rows = json.loads((Path(__file__).parents[1] / "content/road-markers.json").read_text(encoding="utf-8"))
+        for row in self.rows:
+            row["visit"] = None
+
+    def render(self):
+        return render_markers(self.rows, lambda path: "/sawamoto/" + path)
+
+    def test_map(self):
+        html = self.render()
+        self.assertIn("0 / 25 地点（0%）", html)
+        self.assertEqual(html.count("<details"), 27)
+        located = sum(bool(row["coords"]) for row in self.rows)
+        self.assertEqual(html.count("data-position="), located)
+        self.assertEqual(html.count("maps/search"), located)
+        self.assertRegex(html, r'class="unknown">\s*<summary>瀬上町')
+
+    def test_visit(self):
+        visit = {"date": "2027-01-02", "note": "感想", "photos": [{"path": "assets/a.jpg", "alt": "石柱"}]}
+        self.rows[0]["visit"] = self.rows[-1]["visit"] = visit
+        html = self.render()
+        self.assertIn("1 / 25 地点（4%）", html)
+        self.assertIn('class="visited" data-position=', html)
+        self.assertIn('/sawamoto/assets/a.jpg', html)
+        self.assertIn("2027-01-02<br>感想", html)

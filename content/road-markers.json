@@ -1,0 +1,400 @@
+[
+  {
+    "name": "福島市",
+    "place": "大町・札の辻交差点西側の歩道",
+    "note": "2018年3月に移設。隣の福島縣里程元標は復元された別の標柱。",
+    "pdf": [
+      1,
+      2,
+      3
+    ],
+    "coords": [
+      37.753409,
+      140.468091
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=631c509ef76c",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "飯坂町",
+    "place": "飯坂・神社付近の交差点",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.8301,
+      140.451453
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=0d5ee8b67d51",
+    "dates": "2005-01-08",
+    "visit": null
+  },
+  {
+    "name": "瀬上町",
+    "place": "基部の写真あり",
+    "note": "本体は倒壊後に所在不明。市の一覧には基部のみ残存とある。",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": null,
+    "visit": null,
+    "base_only": true
+  },
+  {
+    "name": "渡利村",
+    "place": "渡利学習センター前",
+    "note": "道路工事で見つかり、地域の人たちが建て直した。",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.748495,
+      140.485864
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=de2be5a0885b",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "鎌田村",
+    "place": "消防団屯所前の道路沿い",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.789569,
+      140.484405
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=9891542d3632",
+    "dates": "2005-01-08",
+    "visit": null
+  },
+  {
+    "name": "岡山村",
+    "place": "文知摺のバス停近くの十字路",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.771229,
+      140.507351
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=d81299846881",
+    "dates": "2005-01-08",
+    "visit": null
+  },
+  {
+    "name": "余目村",
+    "place": "余目小学校のフェンス内",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.806332,
+      140.473809
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=799fa9200d63",
+    "dates": "2005-01-08",
+    "visit": null
+  },
+  {
+    "name": "中野村",
+    "place": "中野不動のバス停前",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.825413,
+      140.411884
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=066c21ff006b",
+    "dates": "2007-04-29、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "清水村",
+    "place": "清水公民館分館前の広場",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.778927,
+      140.442222
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=accec19f3221",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "大笹生村",
+    "place": "寺の前の十字路",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.798528,
+      140.401326
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=6f8aee117705",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "笹谷村",
+    "place": "笹谷市民センターの広場",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.796985,
+      140.424001
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=483c60b1235e",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "庭坂村",
+    "place": "庭坂宿の旧本陣跡",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.772712,
+      140.38331
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=43984b9ad35e",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "庭塚村",
+    "place": "バス停近くの道路沿い",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.757567,
+      140.372564
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=0dc0a3366990",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "野田村",
+    "place": "吾妻支所前の広場",
+    "note": "展示資料では支所前への移設が記録されている。",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.759712,
+      140.41987
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=fb77e3f09390",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "佐倉村",
+    "place": "上名倉字西田・旧佐倉村役場跡（2003年の記録）",
+    "note": "里程標を道路元標とみなした例。破損した石柱は2016年4月に修復された。",
+    "district": "旧信夫郡",
+    "pdf": [
+      1,
+      2,
+      3
+    ],
+    "coords": null,
+    "visit": null
+  },
+  {
+    "name": "大森村",
+    "place": "円通寺の山門前",
+    "note": "山門前に移設されたという。",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.728246,
+      140.4383
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=a7b708b9864b",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "松川村",
+    "place": "稲荷神社の境内",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.657442,
+      140.458479
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=0c344211ff6b",
+    "dates": "2005-01-08、2017-10-21",
+    "visit": null
+  },
+  {
+    "name": "金谷川村",
+    "place": "金谷川体育館前の広場",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.676945,
+      140.465405
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=643ebd8e676a",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "杉妻村",
+    "place": "旧国道4号沿い",
+    "district": "旧信夫郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.722737,
+      140.460727
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=04dfabc636dc",
+    "dates": "2005-01-08、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "鳥川村",
+    "place": "観音寺の山門前",
+    "note": "山門前に移設されたという。",
+    "district": "旧信夫郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.735646,
+      140.417465
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=8193948a6484",
+    "dates": "2007-04-29、2026-09-23",
+    "visit": null
+  },
+  {
+    "name": "東湯野村",
+    "place": "寺へ向かう丁字路",
+    "district": "旧伊達郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.823479,
+      140.484628
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=e4383a11d208",
+    "dates": "2005-01-08",
+    "visit": null
+  },
+  {
+    "name": "湯野村",
+    "place": "湯野市民センターの入口",
+    "district": "旧伊達郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.830002,
+      140.45701
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=72d3219094d2",
+    "dates": "2005-01-08",
+    "visit": null
+  },
+  {
+    "name": "茂庭村",
+    "place": "中茂庭の支所前",
+    "district": "旧伊達郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.917064,
+      140.425341
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=05db11877fcb",
+    "dates": "2007-04-29",
+    "visit": null
+  },
+  {
+    "name": "大久保村",
+    "place": "大久保小学校の石垣前",
+    "district": "旧伊達郡",
+    "pdf": [
+      3
+    ],
+    "coords": [
+      37.665371,
+      140.548559
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=c6b5812fdca0",
+    "dates": "2005-01-08、2025-09-21",
+    "visit": null
+  },
+  {
+    "name": "青木村",
+    "place": "広表地区",
+    "note": "地面から頭の部分だけを出した姿が記録されている。",
+    "district": "旧伊達郡",
+    "pdf": [
+      2
+    ],
+    "coords": [
+      37.670663,
+      140.527142
+    ],
+    "source": "https://anazo.skr.jp/origin/view.php?id=348343c1e12f",
+    "dates": "2015-08-28",
+    "visit": null
+  },
+  {
+    "name": "荒井村",
+    "place": "目増橋",
+    "bonus": true,
+    "pdf": [
+      2,
+      3
+    ],
+    "coords": null,
+    "visit": null
+  },
+  {
+    "name": "荒井村",
+    "place": "向田橋",
+    "bonus": true,
+    "pdf": [
+      2
+    ],
+    "coords": null,
+    "visit": null
+  }
+]
