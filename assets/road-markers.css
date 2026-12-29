@@ -1,0 +1,30 @@
+#roads { overflow-wrap: anywhere; }
+#roads .pending { --pin: #1460ac; }
+#roads .visited { --pin: #167442; }
+#roads .unknown { --pin: #686868; }
+#roads span:is(.pending,.visited,.unknown)::before,
+#roads summary::before, #roads .road-pin::before {
+  content: "";
+  display: inline-block;
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: var(--pin);
+  margin-right: .4em;
+}
+#roads details { border-bottom: 1px solid #8885; padding: .5em 0; }
+#roads summary { cursor: pointer; padding: .4em 0; }
+#roads small { display: block; margin: .7em 0; }
+#road-map { height: clamp(340px, 60vh, 520px); isolation: isolate; }
+#road-map .road-pin { display: grid; place-items: center; }
+#road-map .road-pin::before {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #0008;
+}
+#road-map .leaflet-popup-content { font-size: 14px; line-height: 1.55; }
+#road-map a { color: #064e83; }
+#road-map img.leaflet-tile { margin: 0; border-radius: 0; }
+#roads details button { margin: .6em 0; padding: .6em; cursor: pointer; }

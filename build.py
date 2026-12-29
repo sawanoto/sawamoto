@@ -779,6 +779,10 @@ def build() -> None:
         if item.get("legacy_work_slug"):
             continue
         body = markdown.markdown(item["body"], extensions=["extra", "sane_lists"])
+
+        if item["slug"] == "fukushima-road-markers":
+            from road_markers import render_markers
+            body += render_markers(json.loads((CONTENT / "road-markers.json").read_text(encoding="utf-8")), local)
         # Some visit manuscripts use only level-three headings below the page title.
         if item.get("series_id") == VISITS and set(re.findall(r"<h([1-6])\b", body)) == {"3"}:
             body = re.sub(r"<(/?)h3\b", r"<\1h2", body)
