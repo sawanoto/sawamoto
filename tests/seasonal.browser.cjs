@@ -52,6 +52,23 @@ async function routeLocal(context) {
       assert.equal(await page.locator('.prose').count(),1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `article overflow month ${month}, width ${width}`);
     }
+    // The road map should be reachable immediately from Writing, even without tiles.
+    await page.goto(origin + '/sawamoto/writing/');
+    await page.getByRole('link', {name:'福島道路元標巡り', exact:true}).first().click();
+    await page.waitForURL('**/writing/fukushima-road-markers/');
+    assert.equal(await page.locator('h1').innerText(), '福島道路元標巡り');
+    await page.locator('.road-pin').first().waitFor();
+    assert.ok((await page.locator('#road-map').boundingBox()).y < 900, 'map visible at ' + width);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.equal(await page.locator('.road-pin').count(), await page.locator('#roads details[data-position]').count());
+    await page.screenshot({path:path.join(shots, 'road-markers-' + width + '.png')});
+    const place = page.locator('#roads details[data-position]').first();
+    await place.locator('summary').click();
+    await place.locator('button').click();
+    await page.locator('.leaflet-popup a[href*="google.com/maps"]').waitFor();
+    await page.locator('.leaflet-popup-close-button').click();
+    await page.locator('.road-pin').first().click();
+    await page.locator('.leaflet-popup a[href*="google.com/maps"]').waitFor();
   }
   // The downloadable review file must work too, including its month/width controls.
   await page.goto(`${origin}/review.html`);
