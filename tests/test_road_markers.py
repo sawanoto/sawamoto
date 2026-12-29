@@ -28,10 +28,11 @@ class RoadMarkersTest(unittest.TestCase):
         self.assertRegex(html, r'class="unknown">\s*<summary>瀬上町')
 
     def test_visit(self):
-        visit = {"date": "2027-01-02", "note": "感想", "photos": [{"path": "assets/a.jpg", "alt": "石柱"}]}
+        visit = {"date": "2027-01-02", "note": "感想\n次の段落", "photos": [{"path": "assets/a.jpg", "alt": "石柱"}]}
         self.rows[0]["visit"] = self.rows[-1]["visit"] = visit
         html = self.render()
         self.assertIn("1 / 25 地点（4%）", html)
         self.assertIn('class="visited" data-position=', html)
         self.assertIn('/sawamoto/assets/a.jpg', html)
-        self.assertIn("2027-01-02<br>感想", html)
+        self.assertIn('<time datetime="2027-01-02">2027年1月2日</time>', html)
+        self.assertIn("<p>感想</p><p>次の段落</p>", html)

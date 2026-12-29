@@ -1,4 +1,5 @@
 """Build the article's list first. Leaflet reads the same entries."""
+from datetime import date
 from html import escape as esc
 
 PDF = "https://www.city.fukushima.fukushima.jp/material/files/group/57/kyoudoshi-{}.pdf"
@@ -35,9 +36,12 @@ def entry(row, local):
     if name in ("佐倉村", "鎌田村", "野田村"):
         sources.append('<a href="https://www.fcp.or.jp/history/publication/shiryojoho/743">福島県歴史資料館</a>')
     if visit:
-        record = f'<p>訪問日　{esc(visit["date"])}<br>{esc(visit.get("note", ""))}</p>'
+        day = date.fromisoformat(visit["date"])
+        record = f'<p>訪問日：<time datetime="{day}">{day.year}年{day.month}月{day.day}日</time></p>'
+        record += "".join(f"<p>{esc(line)}</p>" for line in visit.get("note", "").splitlines() if line.strip())
         for photo in visit.get("photos", []):
-            record += f'<img loading="lazy" src="{esc(local(photo["path"]))}" alt="{esc(photo["alt"])}">'
+            src = esc(local(photo["path"]))
+            record += f'<a href="{src}"><img loading="lazy" src="{src}" alt="{esc(photo["alt"])}"></a>'
     return f"""<details class="{color}"{attrs}>
     <summary>{esc(title)}　{status}</summary>
     <div class="road-info">{esc(location)}<br>{esc(history)}{link}</div>
