@@ -56,6 +56,26 @@ class PatternTests(unittest.TestCase):
         self.assertEqual([p['slug'] for p in items],
                          ['revised', 'dated', 'done', 'unknown', 'next', 'future'])
 
+    def test_preview_replaced_by_gallery_photo(self):
+        pattern = dict(self.sample, slug='star', previewImage='assets/images/patterns/star.webp')
+        pages = {}
+
+        def render():
+            render_patterns(ROOT / 'content', pages.__setitem__, lambda t, d, path, body, **kw: body,
+                            str, '', patterns=[pattern])
+            return pages['patterns'], pages['patterns/star']
+
+        for html in render():
+            self.assertIn('完成イメージ', html)
+        pattern['completed'] = '2027-01-01'
+        for html in render():
+            self.assertNotIn('完成イメージ', html)
+        del pattern['completed']
+        pattern['galleryIds'] = ['481e91e4-445e-4a02-a37e-c89241b15c3b']
+        for html in render():
+            self.assertIn('作品写真', html)
+            self.assertNotIn('完成イメージ', html)
+
     def test_schedule_and_unverified(self):
         with TemporaryDirectory() as folder:
             content = Path(folder)

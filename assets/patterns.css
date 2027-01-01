@@ -63,3 +63,8 @@
   .pattern-detail .progress {font-size: .9rem}
   .pattern-detail output {line-height: 1.25}
 }
+.patterns .preview-label {
+  display: block; text-align: center; font-size: .8rem; color: var(--muted);
+  margin-top: .2rem; overflow-wrap: normal
+}
+.pattern-detail .photo:has(.preview-label) {width: 6rem}

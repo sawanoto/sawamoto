@@ -24,7 +24,7 @@ const url = 'https://patterns.test/sawamoto/patterns/';
     const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({width, height:640});
-      for (const slug of ['', 'christmas-bell/', 'plans/', 'potato/']) {
+      for (const slug of ['', 'christmas-bell/', 'plans/', 'star/', 'potato/']) {
         await page.goto(url + slug);
         await fits();
         if (!slug && width <= 375) {
@@ -52,10 +52,23 @@ const url = 'https://patterns.test/sawamoto/patterns/';
       assert(links.includes(detail));
       const tile = page.locator('.catalog article').nth(links.indexOf(detail));
       assert.equal(await tile.locator('h2').textContent(), p.title);
-      assert.equal(await tile.locator('.placeholder').count(), p.galleryIds?.length ? 0 : 1);
+      const preview = !p.galleryIds?.length && p.previewImage && !p.completed && p.status === '未検証';
+      assert.equal(await tile.locator('.placeholder').count(), p.galleryIds?.length || preview ? 0 : 1);
+      const checkImage = async container => {
+        assert.equal(await container.locator('.preview-label').count(), preview ? 1 : 0);
+        if (!preview && !p.galleryIds?.length) return;
+        const img = container.locator('img');
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        assert.equal(await img.getAttribute('alt'), p.title + (preview ? 'の完成イメージ（AI生成）' : 'の作品写真'));
+        if (preview) assert.equal(await container.locator('.preview-label').innerText(), '完成イメージ');
+      };
+      await checkImage(tile);
       assert.equal(await tile.locator('small').count(), p.status === '未検証' ? 1 : 0);
       await page.goto(detail);
       await fits();
+      await checkImage(page.locator('.intro'));
+      assert.equal(await page.locator('.intro a.photo').count(), p.galleryIds?.length ? 1 : 0);
       const badge = page.locator('.intro h1 small');
       assert.equal(await badge.count(), p.status === '未検証' ? 1 : 0);
       if (p.status === '未検証') assert.equal(await badge.textContent(), '未検証');

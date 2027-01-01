@@ -239,12 +239,19 @@ def render_patterns(content, write, page, local, origin, *, patterns=None, event
             continue
         steps = [s for g in p.get('groups', []) for s in g['steps']]
         image, href, image_url = gallery_links(p, photos, backlinks, local, origin, url, title)
+        if not image and p.get('previewImage') and not p.get('completed') and status == '未検証':
+            preview = f'assets/images/patterns/{p["slug"]}.webp'
+            if p['previewImage'] != preview or not (content.parent / preview).is_file():
+                raise ValueError(f'完成イメージを確認してください: {preview}')
+            image = (f'<img src="{local(preview)}" loading="lazy" alt="{title}の完成イメージ（AI生成）">'
+                     '<span class="preview-label">完成イメージ</span>')
         badge = '<small>未検証</small>' if status == '未検証' else ''
         thumbnail = image or '<span class="placeholder" aria-hidden="true"></span>'
         card = (f'<article><a href="{url}">{thumbnail}<h2>{title}</h2>{badge}</a></article>')
         cards.append((catalog_order(p, photos), card))
         image = image.replace('loading="lazy"', 'fetchpriority="high"')
-        photo = f'<a class="photo" href="{href}">{image}</a>' if image else ''
+        photo = f'<a class="photo" href="{href}">{image}</a>' if href else (
+            f'<span class="photo">{image}</span>' if image else '')
         body = (f'<div class="patterns pattern-detail">{back}<div class="intro">{photo}'
                 f'<h1>{title}{badge}</h1>{materials(p)}</div>')
         if steps:
