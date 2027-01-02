@@ -1,0 +1,49 @@
+<section id="tearoom" aria-label="四畳半の仮想茶室">
+  <link rel="stylesheet" href="@assets/room.css" />
+  <div class="view">
+    <canvas
+      tabindex="0"
+      aria-label="茶室内。ドラッグで見回す、矢印で移動"
+    ></canvas>
+    <button class="enter" type="button" disabled>茶室に入る</button>
+    <span role="status"
+      >読み込めない場合は JavaScript を有効にして再読み込みしてください。</span
+    >
+  </div>
+  <div class="tools" hidden>
+    <button data-pose aria-pressed="true">正座</button
+    ><button data-pose aria-pressed="false">立つ</button>
+    <button data-reset>視点を戻す</button
+    ><button data-exit>操作を終える</button>
+  </div>
+  <div class="walk" hidden>
+    <button data-dir="a">← 左</button><button data-dir="w">↑ 前</button
+    ><button data-dir="s">↓ 後</button><button data-dir="d">右 →</button>
+  </div>
+  <p>
+    画面をドラッグして見回し、方向ボタンを押して移動します。パソコンでは茶室に焦点を合わせ、矢印キーまたは
+    WASD でも移動できます。画面の外では記事をスクロールできます。
+  </p>
+  <script>
+    {
+      const room = document.getElementById("tearoom"),
+        enter = room.querySelector(".enter"),
+        statusText = room.querySelector("[role=status]");
+      statusText.textContent = "";
+      enter.disabled = false;
+      enter.onclick = async () => {
+        enter.disabled = true;
+        enter.textContent = "準備中…";
+        try {
+          const { start } = await import("@assets/controls.js");
+          start(room);
+        } catch (error) {
+          console.error(error);
+          enter.hidden = true;
+          statusText.textContent =
+            "茶室を読み込めませんでした。接続と WebGL 2 の対応状況を確認し、再読み込みしてください。";
+        }
+      };
+    }
+  </script>
+</section>
