@@ -4,7 +4,9 @@
   "title": "濃い赤の巻き薔薇",
   "version": 1,
   "status": "未検証",
-  "previewImage": "assets/images/patterns/rolled-rose.webp",
+  "galleryIds": [
+    "db6c887e-de49-4336-8e10-4c5ed1aca4be"
+  ],
   "method": "かぎ針編み",
   "category": "小物",
   "color": "濃い赤",
@@ -12,7 +14,6 @@
   "techniques": ["鎖編み", "引き抜き編み", "中長編み", "長編み"],
   "tags": ["花", "バラ", "巻き花"],
   "ai": true,
-  "galleryIds": [],
   "created": "2026-12-29",
   "groups": [
     {

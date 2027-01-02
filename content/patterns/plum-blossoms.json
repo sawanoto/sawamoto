@@ -4,7 +4,10 @@
   "title": "紅白の梅",
   "version": 1,
   "status": "未検証",
-  "previewImage": "assets/images/patterns/plum-blossoms.webp",
+  "galleryIds": [
+    "4f515c78-e09a-4ee3-b2ea-2c284c10c411",
+    "416694d1-5c0f-48c2-bd84-03e8261d3c8b"
+  ],
   "method": "かぎ針編み",
   "category": "季節飾り",
   "color": "赤・白",
