@@ -1,0 +1,76 @@
+#tearoom {
+  margin: 2rem auto;
+  font-size: 14px;
+  color: #403c30;
+  background: #f4f1e8;
+  line-height: 1.7;
+}
+#tearoom [hidden],
+#tearoom [role="status"]:empty {
+  display: none;
+}
+#tearoom .view {
+  position: relative;
+  height: clamp(320px, 55svh, 520px);
+  background: #423624 url(poster.jpg) center/cover;
+  display: grid;
+  place-items: center;
+}
+#tearoom canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+#tearoom.active canvas {
+  visibility: visible;
+  touch-action: none;
+  cursor: grab;
+}
+#tearoom canvas:focus-visible {
+  outline: 3px solid #ccac70;
+  outline-offset: -3px;
+}
+#tearoom button,
+#tearoom [role="status"] {
+  font: inherit;
+  color: inherit;
+  background: #fffdf6;
+  border: 1px solid #dcd6c8;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+#tearoom .enter,
+#tearoom [role="status"] {
+  position: absolute;
+  bottom: 7%;
+  padding: 10px 24px;
+  box-shadow: 0 2px 16px #25170050;
+}
+#tearoom .tools,
+#tearoom .walk {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr 1.8fr;
+  gap: 4px;
+  padding: 8px 8px 0;
+}
+#tearoom .walk {
+  grid-template-columns: repeat(4, 1fr);
+}
+#tearoom .walk button {
+  touch-action: none;
+}
+#tearoom button[aria-pressed="true"],
+#tearoom button:active {
+  background: #445641;
+  color: white;
+}
+#tearoom p {
+  font: inherit;
+  padding: 12px;
+  margin: 0;
+}

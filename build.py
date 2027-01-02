@@ -780,6 +780,9 @@ def build() -> None:
             continue
         body = markdown.markdown(item["body"], extensions=["extra", "sane_lists"])
 
+        if item["slug"] == "virtual-tearoom":
+            panel = (ROOT / "assets/tearoom/panel.html").read_text(encoding="utf-8")
+            body = body.replace("<!-- tearoom -->", panel.replace("@assets/", local("assets/tearoom/")))
         if item["slug"] == "fukushima-road-markers":
             from road_markers import render_markers
             body += render_markers(json.loads((CONTENT / "road-markers.json").read_text(encoding="utf-8")), local)
